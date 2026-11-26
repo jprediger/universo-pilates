@@ -84,6 +84,10 @@ Logo SVGs will be supplied later by the owner. Until then, use `docs/brand/logo-
 - **Components:** reach for a shadcn/ui component before writing one. shadcn components live in the repo and may be edited; don't wrap them without a reason.
 - **Browser APIs** (camera, storage, notifications…): access them through one module, so they can be swapped for Capacitor plugins later.
 
+## Implementation plan
+
+Work follows `docs/implementation-plan.md` (deliverables, data model, API routes). Tick its checkboxes as tasks land.
+
 ## Decisions
 
 Product and architecture decisions above were settled with the owner. Smaller technical details (Node LTS version, folder layout inside each app, library versions, implementation order) are left to the implementer, as long as they follow this file. Product behavior not described here: ask.

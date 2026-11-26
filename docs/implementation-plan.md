@@ -1,0 +1,286 @@
+# Implementation plan
+
+Initial build of Universo Pilates, split into 7 deliverables. Read `CLAUDE.md` first: it holds the product rules and constraints this plan implements.
+
+Every deliverable:
+
+- ends with `pnpm validate` green;
+- is usable on a phone (360px) in both light and dark themes;
+- is one commit (or PR), in English;
+- ticks its checkboxes here when done.
+
+## Technical baseline
+
+Decisions the owner delegated to the implementer.
+
+| Area | Choice |
+|---|---|
+| Node | 24 LTS (`.nvmrc`, `engines`, Docker images) |
+| Package manager | pnpm (workspaces) |
+| TypeScript | `strict`, `noUncheckedIndexedAccess`, shared `tsconfig.base.json` |
+| Web | Vite, React, Tailwind v4, shadcn/ui, React Router, TanStack Query, react-hook-form + `@hookform/resolvers/zod`, `sonner` (toasts) |
+| Reorder / swipe | `@dnd-kit/sortable` (workout builder), shadcn `Carousel` (Embla) for class mode |
+| PWA | `vite-plugin-pwa` |
+| Fonts | `@fontsource-variable/montserrat` (headings), `@fontsource-variable/inter` (body) |
+| API | Fastify, `fastify-type-provider-zod`, `@fastify/cookie`, `@fastify/rate-limit`, `@fastify/multipart`, `@fastify/static` (media with Range support) |
+| DB | PostgreSQL 17, Drizzle ORM, `postgres` (postgres.js) driver, drizzle-kit migrations |
+| Passwords | `@node-rs/argon2` (prebuilt, works on Alpine) |
+| Media | `sharp` (photos), `file-type` (magic-byte check) |
+| Containers | `node:24-alpine` (api), `nginx:alpine` (web), `postgres:17-alpine`, `cloudflare/cloudflared` |
+
+### Repository layout
+
+```
+apps/
+  api/        Fastify app, Drizzle schema, migrations, seed, CLI
+  web/        Vite SPA
+packages/
+  shared/     Zod schemas + inferred types used by api and web
+docs/
+docker-compose.yml
+biome.json
+```
+
+### Data model
+
+All ids are UUIDs (`gen_random_uuid()`); all tables have `created_at`.
+
+```
+studios             id, name
+instructors         id, studio_id → studios, name, email (unique, stored lowercase), password_hash
+sessions            id (sha256 of the token), instructor_id → instructors (cascade), expires_at
+categories          id, slug ('stretching' | 'strength'), name (pt-BR label)
+exercises           id, studio_id → studios (NULL = global seed), name, description,
+                    photo_key, video_key, poster_key (all nullable), archived_at, updated_at
+exercise_categories exercise_id → exercises (cascade), category_id → categories; PK (both)
+students            id, studio_id → studios, name, phone, birth_date, notes, health_notes, updated_at
+workouts            id, studio_id → studios, student_id → students (cascade),
+                    created_by → instructors (set null), notes, updated_at
+workout_exercises   workout_id → workouts (cascade), position, exercise_id → exercises (restrict);
+                    PK (workout_id, position)
+```
+
+- `exercises.studio_id IS NULL` marks seed exercises: readable by everyone, never writable.
+- Exercises are archived, never deleted (`restrict` on `workout_exercises` enforces it).
+- `health_notes` is sensitive: excluded from logs (Fastify serializers/redaction) and from list responses.
+
+### API
+
+All routes under `/api`. JSON only, except uploads (multipart). Every route except login and health requires a session; every studio-owned query filters by `session.instructor.studio_id`.
+
+| Method | Route | Notes |
+|---|---|---|
+| GET | `/health` | DB ping |
+| POST | `/auth/login` | rate-limited (5/min per IP + email) |
+| POST | `/auth/logout` | |
+| GET | `/auth/me` | instructor + studio name |
+| GET | `/categories` | |
+| GET | `/exercises?q=&category=` | seed + studio, not archived |
+| GET | `/exercises/:id` | |
+| POST | `/exercises` | |
+| PATCH | `/exercises/:id` | 404 for seed or other studio |
+| POST | `/exercises/:id/archive` | |
+| POST | `/uploads/photo` | multipart `file` → `{ photoKey }` |
+| POST | `/uploads/video` | multipart `file` + `poster` → `{ videoKey, posterKey }` |
+| GET | `/media/:scope/:file` | `scope` = studio id or `seed`; must match session studio |
+| GET | `/students?q=` | no `health_notes` |
+| GET/PATCH/DELETE | `/students/:id` | |
+| POST | `/students` | |
+| GET | `/students/:id/workouts` | newest first, with exercise count |
+| POST | `/students/:id/workouts` | `{ notes, exerciseIds[] }` |
+| GET/PATCH/DELETE | `/workouts/:id` | GET includes exercises in order |
+| POST | `/workouts/:id/duplicate` | `{ studentId }` |
+
+Errors use one shape: `{ error: { code, message } }`, message in pt-BR for display.
+
+---
+
+## Deliverable 1: Foundation
+
+**Goal:** an empty but deployable app: the shell renders on a phone, the API answers, everything runs in Docker.
+
+### Tasks
+
+- [ ] Root: `pnpm-workspace.yaml`, `.nvmrc` (24), `tsconfig.base.json`, `.gitignore`, `.editorconfig`, `.env.example`.
+- [ ] Biome: `biome.json` with recommended rules plus stricter ones (no `any`, no non-null assertion, unused imports/vars as errors, sorted imports). Formatter on.
+- [ ] `pnpm validate` at the root, stopping at the first failure:
+  `biome check --error-on-warnings` → `pnpm -r typecheck` → `pnpm -r test` → `pnpm -r build` → `pnpm --filter api db:check` (drizzle-kit check; added in deliverable 2).
+- [ ] `packages/shared`: Zod installed, one example schema, built/consumed as TS source (no build step needed for Vite; api compiles it).
+- [ ] `apps/api`: Fastify with Zod type provider, `GET /api/health`, env loading validated with Zod (fail fast on missing vars), structured logging with redaction list prepared.
+- [ ] `apps/web`:
+  - Vite + React + Tailwind v4 + shadcn init.
+  - Theme tokens in `index.css`: light (cream `#F9F6EF` background, white cards, forest `#294A34` primary, sage `#748C6A`, light sage `#CED4C4`) and dark (`#0F1A13` background, lightened greens). System preference via `prefers-color-scheme`, toggled with the `.dark` class.
+  - Fonts: Montserrat for headings, Inter for body.
+  - App shell: top bar with logo placeholder (crop of `docs/brand/logo-reference.png`) and bottom navigation **Alunos | Exercícios** with empty pages. Safe-area insets (`env(safe-area-inset-*)`) for notched phones and future Capacitor.
+  - TanStack Query client and React Router set up; a typed `api` fetch helper (`credentials: 'include'`, error shape parsing).
+  - `src/platform/` module as the single place for browser APIs (empty for now, exists so the rule has a home).
+- [ ] One Vitest test in each package so the pipeline is real.
+- [ ] Docker:
+  - `apps/api/Dockerfile` multi-stage on `node:24-alpine`.
+  - `apps/web/Dockerfile`: build → `nginx:alpine` with `nginx.conf` (SPA fallback to `index.html`, proxy `/api` to `api:3000`, `client_max_body_size 60m`, gzip, long cache for hashed assets, no cache for `index.html`).
+  - `docker-compose.yml`: `postgres` (volume `pgdata`), `api` (volume `media`), `web` (exposes one port), `cloudflared` under profile `tunnel` with `TUNNEL_TOKEN` from `.env`.
+- [ ] `README.md`: how to run in dev and in Docker, and a backup note (`pgdata` + `media` volumes).
+
+### Acceptance
+
+- `pnpm validate` passes.
+- `docker compose up` → opening the web port shows the shell; `/api/health` returns ok.
+- At 360px the bottom nav is reachable with the thumb, targets ≥ 44px; dark mode follows the system.
+
+---
+
+## Deliverable 2: Database and login
+
+**Goal:** an instructor created via CLI can log in on the phone and stay logged in.
+
+### Tasks
+
+- [ ] Drizzle setup in `apps/api`: schema for `studios`, `instructors`, `sessions`; `db:generate`, `db:migrate`, `db:check` scripts. Migrations run automatically on API start.
+- [ ] CLI (`pnpm --filter api cli <command>`), also runnable inside the container:
+  - `create-studio <name>`
+  - `create-instructor --studio <id> --name <name> --email <email>` (prompts for password, never as an argument)
+  - `reset-password <email>` (prompts)
+  - `list-studios`
+- [ ] Auth:
+  - Login: argon2 verify, constant-time behavior for unknown emails, rate limit.
+  - Session: 32 random bytes as token; DB stores only its sha256; cookie `sid`, `httpOnly`, `Secure` (off only in dev), `SameSite=Lax`, `Path=/api`, 30 days, sliding renewal.
+  - `requireAuth` hook that loads instructor + studio onto the request; `request.studioId` is the only studio id routes may use.
+  - Logout deletes the session row and clears the cookie.
+  - CSRF: `SameSite=Lax` plus rejecting non-JSON bodies on mutating routes (except the multipart upload routes).
+- [ ] Shared Zod schemas: login input, `me` response.
+- [ ] Web:
+  - Login screen (brand logo, email, password, error toast).
+  - Route guard: `GET /auth/me` via TanStack Query; unauthenticated → login.
+  - Logout in a profile/menu sheet in the top bar.
+- [ ] Unit tests: token hashing, session expiry/renewal logic, input schemas.
+
+### Acceptance
+
+- Create a studio and instructor with the CLI, log in on the phone, reload: still logged in.
+- Wrong password shows a pt-BR error; the 6th fast attempt is rate-limited.
+- Cookie is not readable from `document.cookie`.
+
+---
+
+## Deliverable 3: Exercises and media
+
+**Goal:** a browsable exercise library with the seed, plus creating exercises with photo and video.
+
+### Tasks
+
+- [ ] Schema: `categories`, `exercises`, `exercise_categories`. Seed script (idempotent, runs after migrations) inserting the 2 categories and ~20–30 classic exercises (mat and apparatus: The Hundred, Roll Up, Single Leg Circle, Rolling Like a Ball, Swan, Saw, Spine Stretch, Mermaid, Footwork on the Reformer…), pt-BR descriptions, categories, no media (placeholder in the UI).
+- [ ] Media storage (`/data/media`, the `media` volume):
+  - Layout: `/data/media/<studioId>/<uuid>-<variant>.<ext>`; seed media under `/data/media/seed/`.
+  - `POST /uploads/photo`: magic-byte check (jpeg/png/webp), ≤ 5 MB, `sharp` → `thumb` (320px) and `display` (1280px) webp, original discarded. Returns one key; variants derive from it.
+  - `POST /uploads/video`: magic-byte check (mp4/webm), ≤ 50 MB, streamed to disk (never buffered in memory); poster image processed like a photo.
+  - `GET /media/:scope/:file`: auth + scope check, Range support, `Cache-Control: private, max-age=31536000, immutable`.
+  - Keys are validated with a strict regex before touching the filesystem (no path traversal).
+  - `shortcut:` uploads not attached to an exercise stay on disk as orphans; add a cleanup job if disk usage matters.
+- [ ] Exercise routes (see API table) with tenant checks; seed exercises are read-only.
+- [ ] Web:
+  - `src/platform/media.ts`: pick/capture photo (file input with `accept` and `capture`), resize to ~1600px webp in a canvas before upload, capture a video's first frame as the poster.
+  - Library: thumbnail grid (2 columns on phones), search box (debounced), category filter chips, infinite or simple list, lazy-loaded images with fixed aspect ratio (no layout shift), placeholder for missing photos.
+  - Exercise detail: display photo, video with poster and `preload="none"`, description, categories. Edit/archive only for studio exercises.
+  - Create/edit form: name, description, categories (multi-select chips), photo, optional video; upload progress.
+  - Archive with confirmation dialog.
+- [ ] Unit tests: file type/limit validation, media key regex, client resize dimensions calculation, exercise schemas.
+
+### Acceptance
+
+- Seed exercises appear after a fresh `docker compose up`; filter by Alongamento/Força works.
+- A photo taken on the phone uploads, and the list loads the small thumb (check the network tab).
+- A video plays with seeking (Range) and shows its poster before playing.
+- Another studio's instructor gets 404 for the exercise and its media.
+
+---
+
+## Deliverable 4: Students
+
+**Goal:** the instructor manages the studio's students.
+
+### Tasks
+
+- [ ] Schema: `students`.
+- [ ] Routes: list (search by name, no `health_notes`), get, create, update, delete (hard delete, cascades workouts).
+- [ ] Logger redaction for `health_notes` and `notes`.
+- [ ] Web:
+  - Students tab: list with search, empty state, floating "Novo aluno" button.
+  - Student detail with tabs **Dados** (name, phone with tap-to-call/WhatsApp link, birth date/age), **Observações** (notes + health notes), **Treinos** (placeholder until deliverable 5).
+  - Create/edit forms; delete with a confirmation that says the workouts go too.
+- [ ] Unit tests: student schemas (phone normalization, birth date not in the future).
+
+### Acceptance
+
+- Full create → edit → delete cycle on the phone.
+- `health_notes` never appears in API logs or the list response.
+
+---
+
+## Deliverable 5: Workouts
+
+**Goal:** the instructor builds a workout per class, and the latest one is always at hand.
+
+### Tasks
+
+- [ ] Schema: `workouts`, `workout_exercises`.
+- [ ] Routes: list per student (newest first), get, create, update (notes + full ordered exercise list, replaced in one transaction), delete, duplicate to another student of the same studio.
+- [ ] Web:
+  - **Treinos** tab: latest workout highlighted at the top ("Treino atual") with a "Iniciar aula" button (class mode, deliverable 6), history below with date and exercise count.
+  - "Novo treino": opens the builder pre-filled with a copy of the latest workout (empty if none).
+  - Builder: ordered list with drag handles (`@dnd-kit`, touch sensors), remove item, "Adicionar exercício" opens the library as a picker (same search/filter), notes field, save.
+  - Workout detail: ordered exercises, notes, actions edit / duplicate to another student / delete (with confirmation).
+- [ ] Unit tests: reorder helper, "copy latest" logic, workout schemas (at least one exercise).
+
+### Acceptance
+
+- Create a workout, reorder by dragging on a real phone, save, reopen: order kept.
+- "Novo treino" starts from the previous workout.
+- Archived exercises still show in old workouts but not in the picker.
+
+---
+
+## Deliverable 6: Class mode
+
+**Goal:** the screen the instructor actually uses during class.
+
+### Tasks
+
+- [ ] Full-screen route (`/aula/:workoutId`), no bottom nav, keeps the screen on (Wake Lock API via `src/platform/`, ignored where unsupported).
+- [ ] One exercise per slide with swipe (shadcn Carousel), progress indicator (`3 / 8`), large display photo or video (tap to play), name, description, workout notes accessible from a button.
+- [ ] Preload the next slide's image; videos stay `preload="none"`.
+- [ ] Exit button returns to the student.
+- [ ] Opening class mode from a student without a new workout uses the latest one.
+
+### Acceptance
+
+- Smooth swipe on a mid-range Android phone; no layout jump between slides.
+- Screen doesn't sleep during the class (where Wake Lock is supported).
+
+---
+
+## Deliverable 7: PWA and polish
+
+**Goal:** installable, fast and accessible.
+
+### Tasks
+
+- [ ] `vite-plugin-pwa`: manifest (name, theme colors per scheme, `display: standalone`, portrait), service worker caching the app shell only (API and media stay network). Update prompt when a new version is deployed.
+- [ ] Icons and favicon: generated from the owner's SVGs when they arrive (192, 512, maskable, apple-touch). Until then, from the reference image.
+- [ ] Accessibility pass: contrast (WCAG AA) in both themes, focus states, labels, tap targets.
+- [ ] Lighthouse mobile run: performance, accessibility, best practices, PWA; fix the findings.
+- [ ] Empty/loading/error states reviewed on every screen (skeletons, retry).
+
+### Acceptance
+
+- "Add to home screen" works on Android Chrome and iOS Safari, opening without browser chrome.
+- Lighthouse mobile ≥ 90 on performance and accessibility.
+
+---
+
+## Later (out of scope now)
+
+- Capacitor packaging (`CapacitorHttp` for cookies, native camera plugin behind `src/platform/`).
+- Video compression with ffmpeg.
+- Orphan media cleanup.
+- Student access, shared links, PDF export.
+- Admin panel, category editing, exercise templates.
