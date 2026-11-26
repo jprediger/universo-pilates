@@ -101,25 +101,25 @@ Errors use one shape: `{ error: { code, message } }`, message in pt-BR for displ
 
 ### Tasks
 
-- [ ] Root: `pnpm-workspace.yaml`, `.nvmrc` (24), `tsconfig.base.json`, `.gitignore`, `.editorconfig`, `.env.example`.
-- [ ] Biome: `biome.json` with recommended rules plus stricter ones (no `any`, no non-null assertion, unused imports/vars as errors, sorted imports). Formatter on.
-- [ ] `pnpm validate` at the root, stopping at the first failure:
+- [x] Root: `pnpm-workspace.yaml`, `.nvmrc` (24), `tsconfig.base.json`, `.gitignore`, `.editorconfig`, `.env.example`.
+- [x] Biome: `biome.json` with recommended rules plus stricter ones (no `any`, no non-null assertion, unused imports/vars as errors, sorted imports). Formatter on.
+- [x] `pnpm validate` at the root, stopping at the first failure:
   `biome check --error-on-warnings` → `pnpm -r typecheck` → `pnpm -r test` → `pnpm -r build` → `pnpm --filter api db:check` (drizzle-kit check; added in deliverable 2).
-- [ ] `packages/shared`: Zod installed, one example schema, built/consumed as TS source (no build step needed for Vite; api compiles it).
-- [ ] `apps/api`: Fastify with Zod type provider, `GET /api/health`, env loading validated with Zod (fail fast on missing vars), structured logging with redaction list prepared.
-- [ ] `apps/web`:
+- [x] `packages/shared`: Zod installed, one example schema, built/consumed as TS source (no build step needed for Vite; api compiles it).
+- [x] `apps/api`: Fastify with Zod type provider, `GET /api/health`, env loading validated with Zod (fail fast on missing vars), structured logging with redaction list prepared.
+- [x] `apps/web`:
   - Vite + React + Tailwind v4 + shadcn init.
   - Theme tokens in `index.css`: light (cream `#F9F6EF` background, white cards, forest `#294A34` primary, sage `#748C6A`, light sage `#CED4C4`) and dark (`#0F1A13` background, lightened greens). System preference via `prefers-color-scheme`, toggled with the `.dark` class.
   - Fonts: Montserrat for headings, Inter for body.
   - App shell: top bar with logo placeholder (crop of `docs/brand/logo-reference.png`) and bottom navigation **Alunos | Exercícios** with empty pages. Safe-area insets (`env(safe-area-inset-*)`) for notched phones and future Capacitor.
   - TanStack Query client and React Router set up; a typed `api` fetch helper (`credentials: 'include'`, error shape parsing).
   - `src/platform/` module as the single place for browser APIs (empty for now, exists so the rule has a home).
-- [ ] One Vitest test in each package so the pipeline is real.
-- [ ] Docker:
+- [x] One Vitest test in each package so the pipeline is real.
+- [ ] Docker (written, not yet run: no Docker on the dev machine):
   - `apps/api/Dockerfile` multi-stage on `node:24-alpine`.
   - `apps/web/Dockerfile`: build → `nginx:alpine` with `nginx.conf` (SPA fallback to `index.html`, proxy `/api` to `api:3000`, `client_max_body_size 60m`, gzip, long cache for hashed assets, no cache for `index.html`).
   - `docker-compose.yml`: `postgres` (volume `pgdata`), `api` (volume `media`), `web` (exposes one port), `cloudflared` under profile `tunnel` with `TUNNEL_TOKEN` from `.env`.
-- [ ] `README.md`: how to run in dev and in Docker, and a backup note (`pgdata` + `media` volumes).
+- [x] `README.md`: how to run in dev and in Docker, and a backup note (`pgdata` + `media` volumes).
 
 ### Acceptance
 
