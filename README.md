@@ -10,18 +10,20 @@ packages/shared  Zod schemas shared by api and web
 
 ## Development
 
-Requirements: Node 24 (`nvm use`), pnpm, and a PostgreSQL 17 database.
+Requirements: Node 24 (`nvm use`), pnpm and Docker (for the dev database).
 
 ```bash
 cp .env.example .env
 pnpm install
 ```
 
-Start a throwaway database (matches the values in `.env.example`):
+Start the dev database ([docker-compose.dev.yml](docker-compose.dev.yml): Postgres on `127.0.0.1:5432`, credentials from `.env`, data in its own `pgdata-dev` volume):
 
 ```bash
-docker run -d --name pilates-db -p 5432:5432 -e POSTGRES_USER=pilates -e POSTGRES_PASSWORD=change-me -e POSTGRES_DB=pilates postgres:17-alpine
+docker compose -f docker-compose.dev.yml up -d
 ```
+
+To wipe it: `docker compose -f docker-compose.dev.yml down -v`.
 
 Then, in two terminals:
 
