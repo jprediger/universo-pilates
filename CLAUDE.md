@@ -42,7 +42,7 @@ Reference image: `docs/brand/logo-reference.png` (full logo, horizontal logo, sq
 - white
 
 - Light theme: cream background `#F9F6EF` (from the logo), white cards.
-- Dark theme: near-black green background (~`#0F1A13`), with the greens lightened for contrast.
+- Dark theme: neutral warm near-black background (~`#141413`) and surfaces, not green; green only as an accent (primary, active states), lightened for contrast.
 
 Light **and** dark themes from day one, following the system setting. Define colors only as shadcn CSS variables (`:root` and `.dark`); never hard-code hex values in components. Keep WCAG AA contrast.
 

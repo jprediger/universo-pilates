@@ -36,14 +36,12 @@ export function AppShell() {
             <li key={to}>
               <NavLink
                 to={to}
-                className={({ isActive }) =>
-                  cn(
-                    'flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors',
-                    isActive ? 'text-primary' : 'text-muted-foreground',
-                  )
-                }
+                className="group flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground transition-colors aria-[current=page]:font-semibold aria-[current=page]:text-primary"
               >
-                <Icon className="size-6" aria-hidden />
+                <Icon
+                  className="size-6 stroke-[1.75] group-aria-[current=page]:fill-current/30 group-aria-[current=page]:stroke-[2.25]"
+                  aria-hidden
+                />
                 {label}
               </NavLink>
             </li>
