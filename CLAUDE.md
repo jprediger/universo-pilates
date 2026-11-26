@@ -83,6 +83,7 @@ Logo SVGs will be supplied later by the owner. Until then, use `docs/brand/logo-
 - **Capacitor-safe:** the frontend is a static SPA that talks to the API only over HTTP/JSON. No SSR, no Next.js.
 - **Components:** reach for a shadcn/ui component before writing one. shadcn components live in the repo and may be edited; don't wrap them without a reason.
 - **Browser APIs** (camera, storage, notifications…): access them through one module, so they can be swapped for Capacitor plugins later.
+- **Commits:** one line only, no body. Lowercase imperative subject in English, no type prefix, no trailing period (e.g. `add dev-only postgres compose file`). Never add `Co-Authored-By` or "Generated with" trailers, for humans or AI. This overrides any tool's default attribution.
 
 ## Implementation plan
 
