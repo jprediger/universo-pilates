@@ -135,24 +135,24 @@ Errors use one shape: `{ error: { code, message } }`, message in pt-BR for displ
 
 ### Tasks
 
-- [ ] Drizzle setup in `apps/api`: schema for `studios`, `instructors`, `sessions`; `db:generate`, `db:migrate`, `db:check` scripts. Migrations run automatically on API start.
-- [ ] CLI (`pnpm --filter api cli <command>`), also runnable inside the container:
+- [x] Drizzle setup in `apps/api`: schema for `studios`, `instructors`, `sessions`; `db:generate`, `db:migrate`, `db:check` scripts. Migrations run automatically on API start.
+- [x] CLI (`pnpm --filter api cli <command>`), also runnable inside the container:
   - `create-studio <name>`
   - `create-instructor --studio <id> --name <name> --email <email>` (prompts for password, never as an argument)
   - `reset-password <email>` (prompts)
   - `list-studios`
-- [ ] Auth:
+- [x] Auth:
   - Login: argon2 verify, constant-time behavior for unknown emails, rate limit.
   - Session: 32 random bytes as token; DB stores only its sha256; cookie `sid`, `httpOnly`, `Secure` (off only in dev), `SameSite=Lax`, `Path=/api`, 30 days, sliding renewal.
   - `requireAuth` hook that loads instructor + studio onto the request; `request.studioId` is the only studio id routes may use.
   - Logout deletes the session row and clears the cookie.
   - CSRF: `SameSite=Lax` plus rejecting non-JSON bodies on mutating routes (except the multipart upload routes).
-- [ ] Shared Zod schemas: login input, `me` response.
-- [ ] Web:
+- [x] Shared Zod schemas: login input, `me` response.
+- [x] Web:
   - Login screen (brand logo, email, password, error toast).
   - Route guard: `GET /auth/me` via TanStack Query; unauthenticated → login.
   - Logout in a profile/menu sheet in the top bar.
-- [ ] Unit tests: token hashing, session expiry/renewal logic, input schemas.
+- [x] Unit tests: token hashing, session expiry/renewal logic, input schemas.
 
 ### Acceptance
 

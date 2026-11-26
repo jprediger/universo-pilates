@@ -6,9 +6,12 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { AppShell } from './AppShell';
+import { Toaster } from './components/ui/sonner';
 import { ExercisesPage } from './pages/ExercisesPage';
+import { LoginPage } from './pages/LoginPage';
 import { StudentsPage } from './pages/StudentsPage';
 import { followSystemTheme } from './platform/theme';
+import { RequireAuth } from './RequireAuth';
 
 followSystemTheme();
 
@@ -17,13 +20,19 @@ const queryClient = new QueryClient({
 });
 
 const router = createBrowserRouter([
+  { path: '/login', element: <LoginPage /> },
   {
-    element: <AppShell />,
+    element: <RequireAuth />,
     children: [
-      { index: true, element: <Navigate to="/alunos" replace /> },
-      { path: 'alunos', element: <StudentsPage /> },
-      { path: 'exercicios', element: <ExercisesPage /> },
-      { path: '*', element: <Navigate to="/alunos" replace /> },
+      {
+        element: <AppShell />,
+        children: [
+          { index: true, element: <Navigate to="/alunos" replace /> },
+          { path: 'alunos', element: <StudentsPage /> },
+          { path: 'exercicios', element: <ExercisesPage /> },
+          { path: '*', element: <Navigate to="/alunos" replace /> },
+        ],
+      },
     ],
   },
 ]);
@@ -37,6 +46,7 @@ createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      <Toaster position="top-center" />
     </QueryClientProvider>
   </StrictMode>,
 );

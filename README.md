@@ -32,11 +32,26 @@ pnpm --filter api dev   # http://localhost:3000/api/health
 pnpm --filter web dev   # http://localhost:5173, proxies /api to the API
 ```
 
+The API applies pending migrations on start. After changing `apps/api/src/schema.ts`, generate a migration with `pnpm --filter api db:generate` and commit it.
+
 Before committing:
 
 ```bash
-pnpm validate   # biome → typecheck → tests → build
+pnpm validate   # biome → typecheck → tests → build → drizzle-kit check
 ```
+
+## Studios and instructors
+
+There is no admin panel; use the CLI (passwords are prompted, never passed as arguments):
+
+```bash
+pnpm --filter api cli create-studio "Studio Name"
+pnpm --filter api cli list-studios
+pnpm --filter api cli create-instructor --studio <studio-id> --name "Ana" --email ana@example.com
+pnpm --filter api cli reset-password ana@example.com   # also ends that instructor's sessions
+```
+
+In Docker: `docker compose exec api node dist/cli.mjs <command> …`.
 
 ## Docker
 
@@ -54,6 +69,8 @@ docker compose --profile tunnel up -d
 ```
 
 Point the tunnel's public hostname at `http://web:80`. Cloudflare terminates HTTPS.
+
+The session cookie is `Secure` outside development, so log in over HTTPS (the tunnel) or on `http://localhost`; plain `http://<lan-ip>:8080` won't keep the session. nginx trusts Cloudflare's `CF-Connecting-IP` only from the Docker network (where `cloudflared` runs), and the API uses that IP for the login rate limit.
 
 ## Backups
 

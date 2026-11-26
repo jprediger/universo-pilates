@@ -1,6 +1,18 @@
-import { Dumbbell, Users } from 'lucide-react';
-import { NavLink, Outlet } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { CircleUser, Dumbbell, LogOut, Users } from 'lucide-react';
+import { useState } from 'react';
+import { NavLink, Outlet, useNavigate } from 'react-router';
 import logoIcon from '@/assets/logo-icon.png';
+import { Button } from '@/components/ui/button';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
+import { logout, useMe } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 
 const tabs = [
@@ -11,6 +23,47 @@ const tabs = [
 const sideInsets =
   'pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]';
 
+function ProfileMenu() {
+  const { data: me } = useMe();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const [leaving, setLeaving] = useState(false);
+
+  async function handleLogout() {
+    setLeaving(true);
+    // Even if the request fails, the local state is dropped and the user lands on login.
+    await logout().catch(() => undefined);
+    navigate('/login', { replace: true });
+    queryClient.clear();
+  }
+
+  return (
+    <Sheet>
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="icon" className="ml-auto" aria-label="Perfil">
+          <CircleUser className="size-6" aria-hidden />
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="bottom" className="pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <SheetHeader>
+          <SheetTitle>{me?.name}</SheetTitle>
+          <SheetDescription>
+            {me?.studioName}
+            <br />
+            {me?.email}
+          </SheetDescription>
+        </SheetHeader>
+        <div className="px-4">
+          <Button variant="outline" className="w-full" onClick={handleLogout} disabled={leaving}>
+            <LogOut aria-hidden />
+            Sair
+          </Button>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
 export function AppShell() {
   return (
     <div className="flex min-h-dvh flex-col">
@@ -20,6 +73,7 @@ export function AppShell() {
           <span className="font-heading font-semibold tracking-wide text-primary">
             Universo Pilates
           </span>
+          <ProfileMenu />
         </div>
       </header>
 

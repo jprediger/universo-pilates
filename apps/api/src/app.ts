@@ -1,5 +1,6 @@
-import type { ApiError } from '@universo/shared';
-import { healthResponseSchema } from '@universo/shared';
+import cookie from '@fastify/cookie';
+import rateLimit from '@fastify/rate-limit';
+import { healthResponseSchema, type Me } from '@universo/shared';
 import Fastify, { type FastifyError } from 'fastify';
 import {
   hasZodFastifySchemaValidationErrors,
@@ -8,7 +9,10 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 import type { Sql } from 'postgres';
+import { loginRoute, requireAuth, sessionRoutes } from './auth/routes';
+import { createDb } from './db';
 import type { Env } from './env';
+import { apiError } from './errors';
 
 // Never log these: credentials and LGPD-sensitive health data.
 const redactPaths = [
@@ -20,17 +24,13 @@ const redactPaths = [
   '*.health_notes',
 ];
 
-function apiError(code: string, message: string): ApiError {
-  return { error: { code, message } };
-}
-
 export function buildApp(env: Env, sql: Sql) {
   const app = Fastify({
     logger: {
       level: env.LOG_LEVEL,
       redact: { paths: redactPaths, censor: '[redacted]' },
     },
-    // The API is reachable only through nginx on the compose network.
+    // Reachable only through nginx, which overwrites X-Forwarded-For with the real client IP.
     trustProxy: true,
   }).withTypeProvider<ZodTypeProvider>();
 
@@ -43,6 +43,11 @@ export function buildApp(env: Env, sql: Sql) {
     }
     // Fastify's own client errors (bad JSON, body too large…) keep their status.
     const status = typeof error.statusCode === 'number' ? error.statusCode : 500;
+    if (status === 429) {
+      return reply
+        .status(429)
+        .send(apiError('RATE_LIMITED', 'Muitas tentativas. Aguarde um minuto e tente de novo.'));
+    }
     if (status < 500) {
       return reply
         .status(status)
@@ -56,11 +61,30 @@ export function buildApp(env: Env, sql: Sql) {
     reply.status(404).send(apiError('NOT_FOUND', 'Não encontrado.')),
   );
 
+  // CSRF: only JSON bodies are accepted (Fastify's default text/plain parser is what a
+  // cross-site form could still send). Multipart is registered only on upload routes.
+  app.removeContentTypeParser('text/plain');
+  app.register(cookie);
+  app.register(rateLimit, { global: false });
+  app.decorateRequest('studioId', '');
+  // Placeholder until requireAuth fills it; the type promises it only on authenticated routes.
+  app.decorateRequest('instructor', null as unknown as Me);
+
+  const auth = { db: createDb(sql), secureCookie: env.NODE_ENV !== 'development' };
+
   app.register(
     async (api) => {
       api.get('/health', { schema: { response: { 200: healthResponseSchema } } }, async () => {
         await sql`select 1`;
         return { status: 'ok' as const };
+      });
+
+      api.register(loginRoute, auth);
+
+      // Every route registered in this scope requires a session.
+      api.register(async (authed) => {
+        authed.addHook('onRequest', requireAuth(auth));
+        authed.register(sessionRoutes, auth);
       });
     },
     { prefix: '/api' },
