@@ -41,12 +41,12 @@ Reference image: `docs/brand/logo-reference.png` (full logo, horizontal logo, sq
 - light sage `#CED4C4` (accents, icon leaf)
 - white
 
-- Light theme: cream background `#F9F6EF` (from the logo), white cards.
+- Light theme: white background `#FFFFFF`, white cards separated by borders.
 - Dark theme: neutral warm near-black background (~`#141413`) and surfaces, not green; green only as an accent (primary, active states), lightened for contrast.
 
 Light **and** dark themes from day one, following the system setting. Define colors only as shadcn CSS variables (`:root` and `.dark`); never hard-code hex values in components. Keep WCAG AA contrast.
 
-Fonts, self-hosted via `@fontsource-variable` (no Google Fonts CDN, so they work inside Capacitor): **Montserrat** for headings (matches the logo lettering), **Inter** for body text.
+Fonts, self-hosted via `@fontsource-variable` (no Google Fonts CDN, so they work inside Capacitor): **Fraunces** for headings, **DM Sans** for body text.
 
 Logo SVGs will be supplied later by the owner. Until then, use `docs/brand/logo-reference.png` crops as placeholders; PWA icons and favicon will be generated from the final SVG.
 

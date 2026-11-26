@@ -5,7 +5,7 @@
 
 :root {
   --radius: 0.75rem;
-  --background: #f9f6ef;
+  --background: #ffffff;
   --foreground: #1a2b20;
   --card: #ffffff;
   --card-foreground: #1a2b20;
@@ -47,8 +47,8 @@
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", system-ui, sans-serif;
-  --font-heading: "Montserrat Variable", system-ui, sans-serif;
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+  --font-heading: "Fraunces Variable", Georgia, serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

@@ -1,5 +1,5 @@
-import '@fontsource-variable/inter';
-import '@fontsource-variable/montserrat';
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/fraunces';
 import './index.css';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';

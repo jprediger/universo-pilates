@@ -21,7 +21,7 @@ Decisions the owner delegated to the implementer.
 | Web | Vite, React, Tailwind v4, shadcn/ui, React Router, TanStack Query, react-hook-form + `@hookform/resolvers/zod`, `sonner` (toasts) |
 | Reorder / swipe | `@dnd-kit/sortable` (workout builder), shadcn `Carousel` (Embla) for class mode |
 | PWA | `vite-plugin-pwa` |
-| Fonts | `@fontsource-variable/montserrat` (headings), `@fontsource-variable/inter` (body) |
+| Fonts | `@fontsource-variable/fraunces` (headings), `@fontsource-variable/dm-sans` (body) |
 | API | Fastify, `fastify-type-provider-zod`, `@fastify/cookie`, `@fastify/rate-limit`, `@fastify/multipart`, `@fastify/static` (media with Range support) |
 | DB | PostgreSQL 17, Drizzle ORM, `postgres` (postgres.js) driver, drizzle-kit migrations |
 | Passwords | `@node-rs/argon2` (prebuilt, works on Alpine) |
@@ -109,8 +109,8 @@ Errors use one shape: `{ error: { code, message } }`, message in pt-BR for displ
 - [x] `apps/api`: Fastify with Zod type provider, `GET /api/health`, env loading validated with Zod (fail fast on missing vars), structured logging with redaction list prepared.
 - [x] `apps/web`:
   - Vite + React + Tailwind v4 + shadcn init.
-  - Theme tokens in `index.css`: light (cream `#F9F6EF` background, white cards, forest `#294A34` primary, sage `#748C6A`, light sage `#CED4C4`) and dark (neutral warm near-black `#141413` background, lightened greens as accents only). System preference via `prefers-color-scheme`, toggled with the `.dark` class.
-  - Fonts: Montserrat for headings, Inter for body.
+  - Theme tokens in `index.css`: light (white `#FFFFFF` background and cards, forest `#294A34` primary, sage `#748C6A`, light sage `#CED4C4`) and dark (neutral warm near-black `#141413` background, lightened greens as accents only). System preference via `prefers-color-scheme`, toggled with the `.dark` class.
+  - Fonts: Fraunces for headings, DM Sans for body.
   - App shell: top bar with logo placeholder (crop of `docs/brand/logo-reference.png`) and bottom navigation **Alunos | Exercícios** with empty pages. Safe-area insets (`env(safe-area-inset-*)`) for notched phones and future Capacitor.
   - TanStack Query client and React Router set up; a typed `api` fetch helper (`credentials: 'include'`, error shape parsing).
   - `src/platform/` module as the single place for browser APIs (empty for now, exists so the rule has a home).
