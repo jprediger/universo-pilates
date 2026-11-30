@@ -13,8 +13,8 @@ import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
-import { BackButton } from '@/components/BackButton';
 import { ExerciseImage, ExerciseVideo } from '@/components/ExerciseMedia';
+import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -295,8 +295,10 @@ export function ExerciseFormPage() {
   const { id } = useParams();
   return (
     <section className="flex flex-col gap-4">
-      <BackButton fallback={id ? `/exercicios/${id}` : '/exercicios'} label="Voltar" />
-      <h1 className="text-xl font-semibold">{id ? 'Editar exercício' : 'Novo exercício'}</h1>
+      <PageHeader
+        title={id ? 'Editar exercício' : 'Novo exercício'}
+        fallback={id ? `/exercicios/${id}` : '/exercicios'}
+      />
       {id ? <EditExercise id={id} /> : <ExerciseForm />}
     </section>
   );

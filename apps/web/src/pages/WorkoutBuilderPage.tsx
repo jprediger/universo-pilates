@@ -23,7 +23,6 @@ import { GripVertical, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
-import { BackButton } from '@/components/BackButton';
 import {
   ExerciseCardContent,
   ExerciseFilters,
@@ -31,6 +30,7 @@ import {
   exerciseCardClass,
 } from '@/components/ExerciseBrowser';
 import { ExerciseImage } from '@/components/ExerciseMedia';
+import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -324,11 +324,8 @@ function NewWorkout({ studentId }: { studentId: string }) {
   }
   return (
     <>
-      <BackButton fallback={`/alunos/${studentId}?aba=treinos`} label="Voltar" />
-      <header>
-        <h1 className="text-xl font-semibold">Novo treino</h1>
-        <p className="min-h-5 text-sm text-muted-foreground">{student.data?.name}</p>
-      </header>
+      <PageHeader title="Novo treino" fallback={`/alunos/${studentId}?aba=treinos`} />
+      <p className="min-h-5 text-sm text-muted-foreground">{student.data?.name}</p>
       {body}
     </>
   );
@@ -338,8 +335,7 @@ function EditWorkout({ workoutId }: { workoutId: string }) {
   const workout = useWorkout(workoutId);
   return (
     <>
-      <BackButton fallback={`/treinos/${workoutId}`} label="Voltar" />
-      <h1 className="text-xl font-semibold">Editar treino</h1>
+      <PageHeader title="Editar treino" fallback={`/treinos/${workoutId}`} />
       {workout.isPending ? (
         loading
       ) : workout.isError ? (

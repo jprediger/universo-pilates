@@ -4,8 +4,8 @@ import { ChevronRight, Copy, Pencil, Search, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
-import { BackButton } from '@/components/BackButton';
 import { ExerciseImage } from '@/components/ExerciseMedia';
+import { PageHeader } from '@/components/PageHeader';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -168,21 +168,18 @@ function WorkoutView({ workout }: { workout: Workout }) {
   const student = useStudent(workout.studentId);
   return (
     <article className="flex flex-col gap-5">
-      <BackButton fallback={studentTab(workout.studentId)} label="Voltar" />
-
-      <header className="flex items-start gap-2">
-        <div className="flex flex-1 flex-col">
-          <h1 className="text-xl font-semibold">
-            Treino de {formatWorkoutDate(workout.createdAt)}
-          </h1>
-          <p className="min-h-5 text-sm text-muted-foreground">{student.data?.name}</p>
-        </div>
-        <Button variant="outline" size="icon" asChild>
-          <Link to={`/treinos/${workout.id}/editar`} aria-label="Editar treino">
-            <Pencil aria-hidden />
-          </Link>
-        </Button>
-      </header>
+      <PageHeader
+        title={`Treino de ${formatWorkoutDate(workout.createdAt)}`}
+        fallback={studentTab(workout.studentId)}
+        action={
+          <Button variant="ghost" size="icon" className="-mr-3" asChild>
+            <Link to={`/treinos/${workout.id}/editar`} aria-label="Editar treino">
+              <Pencil aria-hidden className="size-5" />
+            </Link>
+          </Button>
+        }
+      />
+      <p className="min-h-5 text-sm text-muted-foreground">{student.data?.name}</p>
 
       <section className="flex flex-col gap-2">
         <h2 className="text-base font-semibold">Exercícios</h2>
@@ -242,7 +239,7 @@ export function WorkoutDetailPage() {
   if (workout.isPending) {
     return (
       <div className="flex flex-col gap-4">
-        <BackButton fallback="/alunos" label="Voltar" />
+        <PageHeader fallback="/alunos" />
         <div className="h-64 animate-pulse rounded-xl bg-muted" />
       </div>
     );
@@ -250,7 +247,7 @@ export function WorkoutDetailPage() {
   if (workout.isError) {
     return (
       <div className="flex flex-col gap-4">
-        <BackButton fallback="/alunos" label="Voltar" />
+        <PageHeader fallback="/alunos" />
         <p className="py-8 text-center text-muted-foreground">{workout.error.message}</p>
       </div>
     );

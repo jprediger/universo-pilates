@@ -3,6 +3,7 @@ import { CircleUser, Dumbbell, LogOut, Users } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
 import logoIcon from '@/assets/logo-icon.png';
+import { HeaderSlot } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -67,24 +68,34 @@ function ProfileMenu() {
 
 export function AppShell() {
   const { pathname } = useLocation();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const active = (prefix: string | undefined) =>
     prefix !== undefined && (pathname === prefix || pathname.startsWith(`${prefix}/`));
   return (
     <div className="flex min-h-dvh flex-col">
       {/* New pages open at the top; back/forward restores the previous position. */}
       <ScrollRestoration />
-      <header className="sticky top-0 z-10 border-b bg-card pt-[env(safe-area-inset-top)]">
-        <div className={cn('flex h-14 items-center gap-2', sideInsets)}>
+      {/* Sub-pages portal a PageHeader into the slot, which hides the brand bar (CSS, no flash). */}
+      <header className="group sticky top-0 z-10 border-b bg-card pt-[env(safe-area-inset-top)]">
+        <div
+          className={cn(
+            'flex h-14 items-center gap-2 group-has-[[data-page-header]]:hidden',
+            sideInsets,
+          )}
+        >
           <img src={logoIcon} alt="" className="size-9 rounded-lg" />
           <span className="font-heading font-semibold tracking-wide text-primary">
             Universo Pilates
           </span>
           <ProfileMenu />
         </div>
+        <div ref={setSlot} className={sideInsets} />
       </header>
 
       <main className={cn('flex-1 py-4 pb-[calc(5rem+env(safe-area-inset-bottom))]', sideInsets)}>
-        <Outlet />
+        <HeaderSlot value={slot}>
+          <Outlet />
+        </HeaderSlot>
       </main>
 
       <nav

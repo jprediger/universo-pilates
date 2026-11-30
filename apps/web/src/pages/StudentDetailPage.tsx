@@ -3,7 +3,7 @@ import type { Student } from '@universo/shared';
 import { MessageCircle, Pencil, Phone, Trash2 } from 'lucide-react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
-import { BackButton } from '@/components/BackButton';
+import { PageHeader } from '@/components/PageHeader';
 import { StudentWorkouts } from '@/components/StudentWorkouts';
 import {
   AlertDialog,
@@ -102,7 +102,7 @@ export function StudentDetailPage() {
   if (student.isPending) {
     return (
       <div className="flex flex-col gap-4">
-        <BackButton fallback="/alunos" label="Alunos" />
+        <PageHeader fallback="/alunos" />
         <div className="h-48 animate-pulse rounded-xl bg-muted" />
       </div>
     );
@@ -110,7 +110,7 @@ export function StudentDetailPage() {
   if (student.isError) {
     return (
       <div className="flex flex-col gap-4">
-        <BackButton fallback="/alunos" label="Alunos" />
+        <PageHeader fallback="/alunos" />
         <p className="py-8 text-center text-muted-foreground">{student.error.message}</p>
       </div>
     );
@@ -119,16 +119,17 @@ export function StudentDetailPage() {
   const s = student.data;
   return (
     <article className="flex flex-col gap-4">
-      <BackButton fallback="/alunos" label="Alunos" />
-
-      <header className="flex items-start gap-2">
-        <h1 className="flex-1 text-2xl font-semibold break-words">{s.name}</h1>
-        <Button variant="outline" size="icon" asChild>
-          <Link to={`/alunos/${s.id}/editar`} aria-label="Editar aluno">
-            <Pencil aria-hidden />
-          </Link>
-        </Button>
-      </header>
+      <PageHeader
+        title={s.name}
+        fallback="/alunos"
+        action={
+          <Button variant="ghost" size="icon" className="-mr-3" asChild>
+            <Link to={`/alunos/${s.id}/editar`} aria-label="Editar aluno">
+              <Pencil aria-hidden className="size-5" />
+            </Link>
+          </Button>
+        }
+      />
 
       <Tabs
         value={tab}

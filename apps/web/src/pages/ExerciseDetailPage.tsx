@@ -2,8 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Archive, Pencil } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
-import { BackButton } from '@/components/BackButton';
 import { ExerciseImage, ExerciseVideo } from '@/components/ExerciseMedia';
+import { PageHeader } from '@/components/PageHeader';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,7 +36,7 @@ export function ExerciseDetailPage() {
   if (exercise.isPending) {
     return (
       <div className="flex flex-col gap-4">
-        <BackButton fallback="/exercicios" label="Exercícios" />
+        <PageHeader fallback="/exercicios" />
         <div className="aspect-[4/3] animate-pulse rounded-xl bg-muted" />
       </div>
     );
@@ -44,7 +44,7 @@ export function ExerciseDetailPage() {
   if (exercise.isError) {
     return (
       <div className="flex flex-col gap-4">
-        <BackButton fallback="/exercicios" label="Exercícios" />
+        <PageHeader fallback="/exercicios" />
         <p className="py-8 text-center text-muted-foreground">{exercise.error.message}</p>
       </div>
     );
@@ -53,7 +53,7 @@ export function ExerciseDetailPage() {
   const e = exercise.data;
   return (
     <article className="flex flex-col gap-4">
-      <BackButton fallback="/exercicios" label="Exercícios" />
+      <PageHeader title={e.name} fallback="/exercicios" />
 
       <ExerciseImage
         photoKey={e.photoKey}
@@ -61,26 +61,23 @@ export function ExerciseDetailPage() {
         className="aspect-[4/3] w-full rounded-xl"
       />
 
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{e.name}</h1>
-        {(e.categories.length > 0 || e.archived) && (
-          <ul className="flex flex-wrap gap-2">
-            {e.archived && (
-              <li className="rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground">
-                Arquivado
-              </li>
-            )}
-            {e.categories.map((c) => (
-              <li
-                key={c.id}
-                className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground"
-              >
-                {c.name}
-              </li>
-            ))}
-          </ul>
-        )}
-      </header>
+      {(e.categories.length > 0 || e.archived) && (
+        <ul className="flex flex-wrap gap-2">
+          {e.archived && (
+            <li className="rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground">
+              Arquivado
+            </li>
+          )}
+          {e.categories.map((c) => (
+            <li
+              key={c.id}
+              className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground"
+            >
+              {c.name}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {e.description && <p className="leading-relaxed whitespace-pre-line">{e.description}</p>}
 
