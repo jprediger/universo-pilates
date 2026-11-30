@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { index, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { date, index, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 const id = () => uuid().primaryKey().default(sql`gen_random_uuid()`);
 const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow();
@@ -70,4 +70,24 @@ export const exerciseCategories = pgTable(
       .references(() => categories.id),
   },
   (t) => [primaryKey({ columns: [t.exerciseId, t.categoryId] })],
+);
+
+export const students = pgTable(
+  'students',
+  {
+    id: id(),
+    studioId: uuid()
+      .notNull()
+      .references(() => studios.id),
+    name: text().notNull(),
+    // Digits only: DDD + number (normalized by the shared student schema).
+    phone: text(),
+    birthDate: date(),
+    notes: text().notNull().default(''),
+    // Sensitive (LGPD): never logged, never in list responses.
+    healthNotes: text().notNull().default(''),
+    createdAt: createdAt(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.studioId)],
 );

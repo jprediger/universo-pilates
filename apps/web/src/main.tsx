@@ -12,6 +12,8 @@ import { ExerciseDetailPage } from './pages/ExerciseDetailPage';
 import { ExerciseFormPage } from './pages/ExerciseFormPage';
 import { ExercisesPage } from './pages/ExercisesPage';
 import { LoginPage } from './pages/LoginPage';
+import { StudentDetailPage } from './pages/StudentDetailPage';
+import { StudentFormPage } from './pages/StudentFormPage';
 import { StudentsPage } from './pages/StudentsPage';
 import { followSystemTheme } from './platform/theme';
 import { RequireAuth } from './RequireAuth';
@@ -40,6 +42,9 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="/alunos" replace /> },
           { path: 'alunos', element: <StudentsPage /> },
+          { path: 'alunos/novo', element: <StudentFormPage /> },
+          { path: 'alunos/:id', element: <StudentDetailPage /> },
+          { path: 'alunos/:id/editar', element: <StudentFormPage /> },
           { path: 'exercicios', element: <ExercisesPage /> },
           { path: 'exercicios/novo', element: <ExerciseFormPage /> },
           { path: 'exercicios/:id', element: <ExerciseDetailPage /> },

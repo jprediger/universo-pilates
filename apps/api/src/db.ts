@@ -10,6 +10,9 @@ export function createDb(sql: Sql) {
 
 export type Db = ReturnType<typeof createDb>;
 
+/** Escapes LIKE wildcards so a search for `50%` matches literally. */
+export const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
+
 // Resolves to apps/api/drizzle from both src/ (tsx) and dist/ (bundle).
 const migrationsFolder = fileURLToPath(new URL('../drizzle', import.meta.url));
 

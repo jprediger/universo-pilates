@@ -218,19 +218,28 @@ Notes:
 
 ### Tasks
 
-- [ ] Schema: `students`.
-- [ ] Routes: list (search by name, no `health_notes`), get, create, update, delete (hard delete, cascades workouts).
-- [ ] Logger redaction for `health_notes` and `notes`.
-- [ ] Web:
+- [x] Schema: `students`.
+- [x] Routes: list (search by name, no `health_notes`), get, create, update, delete (hard delete, cascades workouts).
+- [x] Logger redaction for `health_notes` and `notes`.
+- [x] Web:
   - Students tab: list with search, empty state, floating "Novo aluno" button.
   - Student detail with tabs **Dados** (name, phone with tap-to-call/WhatsApp link, birth date/age), **Observações** (notes + health notes), **Treinos** (placeholder until deliverable 5).
   - Create/edit forms; delete with a confirmation that says the workouts go too.
-- [ ] Unit tests: student schemas (phone normalization, birth date not in the future).
+- [x] Unit tests: student schemas (phone normalization, birth date not in the future).
 
 ### Acceptance
 
 - Full create → edit → delete cycle on the phone.
 - `health_notes` never appears in API logs or the list response.
+
+### Status
+
+Done. API checked with curl against the dev database (create with phone/date normalization, search, validation, edit, delete → 404; health notes absent from the list and the log). Verified in Chrome at 360px (light and dark): create, Dados/Observações/Treinos tabs, tel/WhatsApp links, age, delete with confirmation (workouts deleted too). Not yet tried: editing in the browser, a real phone.
+
+Notes:
+
+- Phone rule: digits only, DDD + number (10 or 11 digits); a leading `55` country code is dropped. Links use `tel:+55…` and `https://wa.me/55…`. Foreign numbers are not supported.
+- Drizzle puts query parameters in its error message, so the error handler logs the cause instead (`loggableError`), and Postgres `detail`/`parameters` are redacted.
 
 ---
 

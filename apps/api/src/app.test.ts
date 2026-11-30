@@ -1,6 +1,7 @@
+import Fastify from 'fastify';
 import postgres from 'postgres';
 import { afterAll, describe, expect, it } from 'vitest';
-import { buildApp } from './app';
+import { buildApp, redactPaths } from './app';
 import { parseEnv } from './env';
 
 // postgres.js connects lazily; none of these requests reach the database.
@@ -41,5 +42,25 @@ describe('auth guard and CSRF', () => {
     });
     expect(res.statusCode).toBe(400);
     expect(res.json().error.code).toBe('VALIDATION');
+  });
+});
+
+describe('log redaction', () => {
+  it('hides health notes, notes and credentials wherever they are logged', () => {
+    const lines: string[] = [];
+    const logger = Fastify({
+      logger: {
+        redact: { paths: redactPaths, censor: '[redacted]' },
+        stream: { write: (line: string) => lines.push(line) },
+      },
+    }).log;
+    logger.info({
+      body: { name: 'Ana', notes: 'nota', healthNotes: 'hérnia', password: 'x' },
+      row: { health_notes: 'hérnia' },
+      err: { detail: 'Key (health_notes)=(hérnia)', parameters: ['hérnia'] },
+    });
+    const out = lines.join('');
+    expect(out).toContain('Ana');
+    expect(out).not.toMatch(/hérnia|nota|"x"/);
   });
 });

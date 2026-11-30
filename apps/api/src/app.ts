@@ -13,18 +13,24 @@ import type { Sql } from 'postgres';
 import { loginRoute, requireAuth, sessionRoutes } from './auth/routes';
 import { createDb } from './db';
 import type { Env } from './env';
-import { AppError, apiError } from './errors';
+import { AppError, apiError, loggableError } from './errors';
 import { exerciseRoutes } from './exercises/routes';
 import { mediaRoutes } from './media/routes';
+import { studentRoutes } from './students/routes';
 
-// Never log these: credentials and LGPD-sensitive health data.
-const redactPaths = [
+// Never log these: credentials and LGPD-sensitive student data.
+export const redactPaths = [
   'req.headers.cookie',
   'req.headers.authorization',
   'res.headers["set-cookie"]',
   '*.password',
   '*.healthNotes',
   '*.health_notes',
+  // Student notes.
+  '*.notes',
+  // Postgres errors can quote row values.
+  'err.detail',
+  'err.parameters',
 ];
 
 export function buildApp(env: Env, sql: Sql) {
@@ -62,7 +68,7 @@ export function buildApp(env: Env, sql: Sql) {
         .status(status)
         .send(apiError(error.code ?? 'BAD_REQUEST', 'Requisição inválida.'));
     }
-    request.log.error(error);
+    request.log.error(loggableError(error));
     return reply.status(500).send(apiError('INTERNAL', 'Erro interno. Tente novamente.'));
   });
 
@@ -97,6 +103,7 @@ export function buildApp(env: Env, sql: Sql) {
         authed.register(sessionRoutes, auth);
         authed.register(exerciseRoutes, { db: auth.db, mediaDir });
         authed.register(mediaRoutes, { mediaDir });
+        authed.register(studentRoutes, { db: auth.db });
       });
     },
     { prefix: '/api' },

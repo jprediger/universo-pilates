@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escapeLike } from './routes';
+import { escapeLike } from './db';
 
 describe('escapeLike', () => {
   it('escapes LIKE wildcards', () => {

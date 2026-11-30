@@ -10,7 +10,7 @@ import {
 import { and, asc, eq, ilike, inArray, isNull, type SQL } from 'drizzle-orm';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import type { Db } from '../db';
+import { type Db, escapeLike } from '../db';
 import { AppError, notFound } from '../errors';
 import { mediaExists } from '../media/routes';
 import { categories, exerciseCategories, exercises } from '../schema';
@@ -21,9 +21,6 @@ export interface ExerciseOptions {
 }
 
 const idParams = z.object({ id: z.uuid() });
-
-/** Escapes LIKE wildcards so a search for `50%` matches literally. */
-export const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
 
 /** The exercise as the studio sees it; throws 404 if it doesn't exist or isn't visible. */
 async function loadExercise(db: Db, id: string, studioId: string): Promise<Exercise> {
