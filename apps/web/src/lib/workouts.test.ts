@@ -5,7 +5,10 @@ import { builderFrom, copyLatest, moveItem, toBuilderItem } from './workouts';
 const ex = (exerciseId: string, archived = false): WorkoutExercise => ({
   exerciseId,
   name: `Exercício ${exerciseId}`,
+  description: '',
   photoKey: null,
+  videoKey: null,
+  posterKey: null,
   archived,
 });
 

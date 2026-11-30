@@ -56,14 +56,12 @@ export function StudentWorkouts({ studentId }: { studentId: string }) {
           </div>
           <ChevronRight aria-hidden className="size-5 text-muted-foreground" />
         </Link>
-        {/* Class mode is deliverable 6; until then the button is shown but disabled. */}
-        <Button size="lg" disabled aria-describedby="class-mode-hint">
-          <Play aria-hidden className="size-5" />
-          Iniciar aula
+        <Button size="lg" asChild>
+          <Link to={`/aula/${current.id}`}>
+            <Play aria-hidden className="size-5" />
+            Iniciar aula
+          </Link>
         </Button>
-        <p id="class-mode-hint" className="text-center text-xs text-muted-foreground">
-          O modo aula estará disponível em breve.
-        </p>
       </section>
 
       {newWorkout}

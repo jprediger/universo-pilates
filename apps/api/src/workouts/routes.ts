@@ -40,7 +40,10 @@ async function loadWorkout(db: Db, id: string, studioId: string): Promise<Workou
     .select({
       exerciseId: exercises.id,
       name: exercises.name,
+      description: exercises.description,
       photoKey: exercises.photoKey,
+      videoKey: exercises.videoKey,
+      posterKey: exercises.posterKey,
       archivedAt: exercises.archivedAt,
     })
     .from(workoutExercises)

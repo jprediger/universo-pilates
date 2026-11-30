@@ -46,7 +46,8 @@ export function deleteWorkout(id: string) {
 }
 
 /** An exercise in the builder; `key` tells apart two copies of the same exercise. */
-export type BuilderItem = WorkoutExercise & { key: string };
+type BuilderExercise = Pick<WorkoutExercise, 'exerciseId' | 'name' | 'photoKey' | 'archived'>;
+export type BuilderItem = BuilderExercise & { key: string };
 export interface BuilderState {
   notes: string;
   items: BuilderItem[];
@@ -54,7 +55,7 @@ export interface BuilderState {
 
 // A counter, not crypto.randomUUID: that needs a secure context (phones on the dev LAN don't have one).
 let nextKey = 0;
-export const toBuilderItem = (exercise: WorkoutExercise): BuilderItem => ({
+export const toBuilderItem = (exercise: BuilderExercise): BuilderItem => ({
   ...exercise,
   key: String(nextKey++),
 });

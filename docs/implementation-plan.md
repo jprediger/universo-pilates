@@ -274,7 +274,7 @@ Notes:
 - Archived exercises: a saved list may keep the archived exercises the workout already had, but can't add new ones (400). "Novo treino" drops them from the copy; duplicating copies the workout exactly, archived ones included.
 - The same exercise may appear more than once (positions are the key; builder items get their own keys).
 - Duplicating to the workout's own student is rejected (400).
-- "Iniciar aula" is shown disabled with a "em breve" hint until class mode (deliverable 6).
+- "Iniciar aula" opens class mode (deliverable 6) on the latest workout.
 
 ---
 
@@ -284,16 +284,24 @@ Notes:
 
 ### Tasks
 
-- [ ] Full-screen route (`/aula/:workoutId`), no bottom nav, keeps the screen on (Wake Lock API via `src/platform/`, ignored where unsupported).
-- [ ] One exercise per slide with swipe (shadcn Carousel), progress indicator (`3 / 8`), large display photo or video (tap to play), name, description, workout notes accessible from a button.
-- [ ] Preload the next slide's image; videos stay `preload="none"`.
-- [ ] Exit button returns to the student.
-- [ ] Opening class mode from a student without a new workout uses the latest one.
+- [x] Full-screen route (`/aula/:workoutId`), no bottom nav, keeps the screen on (Wake Lock API via `src/platform/`, ignored where unsupported).
+- [x] One exercise per slide with swipe (shadcn Carousel), progress indicator (`3 / 8`), large display photo or video (tap to play), name, description, workout notes accessible from a button.
+- [x] Preload the next slide's image; videos stay `preload="none"`.
+- [x] Exit button returns to the student.
+- [x] Opening class mode from a student without a new workout uses the latest one.
 
 ### Acceptance
 
 - Smooth swipe on a mid-range Android phone; no layout jump between slides.
 - Screen doesn't sleep during the class (where Wake Lock is supported).
+
+### Status
+
+Implemented. `GET /workouts/:id` now also returns each exercise's description, video and poster, so class mode needs one request. Wake lock unit-tested (unsupported, refused, re-acquired when visible, released on exit). A playing video pauses when the slide changes. Not yet verified on a real phone (swipe smoothness, wake lock).
+
+Notes:
+
+- Arrow keys only work once focus is inside the carousel (prev/next buttons from `md:`, or a video); nothing is focused automatically.
 
 ---
 

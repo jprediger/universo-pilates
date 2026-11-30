@@ -8,6 +8,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { AppShell } from './AppShell';
 import { Toaster } from './components/ui/sonner';
 import { ApiRequestError } from './lib/api';
+import { ClassModePage } from './pages/ClassModePage';
 import { ExerciseDetailPage } from './pages/ExerciseDetailPage';
 import { ExerciseFormPage } from './pages/ExerciseFormPage';
 import { ExercisesPage } from './pages/ExercisesPage';
@@ -39,6 +40,8 @@ const router = createBrowserRouter([
   {
     element: <RequireAuth />,
     children: [
+      // Full screen: no top bar or bottom nav.
+      { path: 'aula/:workoutId', element: <ClassModePage /> },
       {
         element: <AppShell />,
         children: [

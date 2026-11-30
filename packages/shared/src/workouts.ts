@@ -28,7 +28,10 @@ export const workoutListResponseSchema = z.array(workoutSummarySchema);
 export const workoutExerciseSchema = z.object({
   exerciseId: z.uuid(),
   name: z.string(),
+  description: z.string(),
   photoKey: z.string().nullable(),
+  videoKey: z.string().nullable(),
+  posterKey: z.string().nullable(),
   // Archived exercises stay in existing workouts, but are out of the library.
   archived: z.boolean(),
 });

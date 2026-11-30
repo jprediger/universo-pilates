@@ -7,10 +7,12 @@ export function ExerciseImage({
   photoKey,
   variant,
   className,
+  loading = 'lazy',
 }: {
   photoKey: string | null;
   variant: PhotoVariant;
   className?: string;
+  loading?: 'lazy' | 'eager';
 }) {
   if (!photoKey) {
     return (
@@ -26,7 +28,7 @@ export function ExerciseImage({
     <img
       src={photoUrl(photoKey, variant)}
       alt=""
-      loading="lazy"
+      loading={loading}
       decoding="async"
       className={cn('bg-muted object-cover', className)}
     />
@@ -37,9 +39,11 @@ export function ExerciseImage({
 export function ExerciseVideo({
   videoKey,
   posterKey,
+  className,
 }: {
   videoKey: string;
   posterKey: string | null;
+  className?: string;
 }) {
   return (
     // biome-ignore lint/a11y/useMediaCaption: instructor-recorded demo videos, no speech
@@ -49,7 +53,7 @@ export function ExerciseVideo({
       preload="none"
       src={videoUrl(videoKey)}
       poster={posterKey ? photoUrl(posterKey, 'display') : undefined}
-      className="aspect-video w-full rounded-xl bg-muted object-contain"
+      className={cn('aspect-video w-full rounded-xl bg-muted object-contain', className)}
     />
   );
 }
