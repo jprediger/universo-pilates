@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { CircleUser, Dumbbell, LogOut, Users } from 'lucide-react';
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { NavLink, Outlet, ScrollRestoration, useNavigate } from 'react-router';
 import logoIcon from '@/assets/logo-icon.png';
 import { Button } from '@/components/ui/button';
 import {
@@ -67,6 +67,8 @@ function ProfileMenu() {
 export function AppShell() {
   return (
     <div className="flex min-h-dvh flex-col">
+      {/* New pages open at the top; back/forward restores the previous position. */}
+      <ScrollRestoration />
       <header className="sticky top-0 z-10 border-b bg-card pt-[env(safe-area-inset-top)]">
         <div className={cn('flex h-14 items-center gap-2', sideInsets)}>
           <img src={logoIcon} alt="" className="size-9 rounded-lg" />

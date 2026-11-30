@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
 import { healthResponseSchema, type Me } from '@universo/shared';
@@ -12,7 +13,9 @@ import type { Sql } from 'postgres';
 import { loginRoute, requireAuth, sessionRoutes } from './auth/routes';
 import { createDb } from './db';
 import type { Env } from './env';
-import { apiError } from './errors';
+import { AppError, apiError } from './errors';
+import { exerciseRoutes } from './exercises/routes';
+import { mediaRoutes } from './media/routes';
 
 // Never log these: credentials and LGPD-sensitive health data.
 const redactPaths = [
@@ -38,6 +41,9 @@ export function buildApp(env: Env, sql: Sql) {
   app.setSerializerCompiler(serializerCompiler);
 
   app.setErrorHandler<FastifyError>((error, request, reply) => {
+    if (error instanceof AppError) {
+      return reply.status(error.statusCode).send(apiError(error.code, error.message));
+    }
     if (hasZodFastifySchemaValidationErrors(error)) {
       return reply.status(400).send(apiError('VALIDATION', 'Dados inválidos.'));
     }
@@ -47,6 +53,9 @@ export function buildApp(env: Env, sql: Sql) {
       return reply
         .status(429)
         .send(apiError('RATE_LIMITED', 'Muitas tentativas. Aguarde um minuto e tente de novo.'));
+    }
+    if (status === 413) {
+      return reply.status(413).send(apiError('FILE_TOO_LARGE', 'Arquivo grande demais.'));
     }
     if (status < 500) {
       return reply
@@ -71,6 +80,7 @@ export function buildApp(env: Env, sql: Sql) {
   app.decorateRequest('instructor', null as unknown as Me);
 
   const auth = { db: createDb(sql), secureCookie: env.NODE_ENV !== 'development' };
+  const mediaDir = resolve(env.MEDIA_DIR);
 
   app.register(
     async (api) => {
@@ -85,6 +95,8 @@ export function buildApp(env: Env, sql: Sql) {
       api.register(async (authed) => {
         authed.addHook('onRequest', requireAuth(auth));
         authed.register(sessionRoutes, auth);
+        authed.register(exerciseRoutes, { db: auth.db, mediaDir });
+        authed.register(mediaRoutes, { mediaDir });
       });
     },
     { prefix: '/api' },

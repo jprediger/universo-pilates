@@ -7,6 +7,9 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { AppShell } from './AppShell';
 import { Toaster } from './components/ui/sonner';
+import { ApiRequestError } from './lib/api';
+import { ExerciseDetailPage } from './pages/ExerciseDetailPage';
+import { ExerciseFormPage } from './pages/ExerciseFormPage';
 import { ExercisesPage } from './pages/ExercisesPage';
 import { LoginPage } from './pages/LoginPage';
 import { StudentsPage } from './pages/StudentsPage';
@@ -16,7 +19,15 @@ import { RequireAuth } from './RequireAuth';
 followSystemTheme();
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
+  defaultOptions: {
+    queries: {
+      // A 4xx (not found, no access) won't change on retry; network and 5xx errors might.
+      retry: (failures, error) =>
+        failures < 1 &&
+        !(error instanceof ApiRequestError && error.status >= 400 && error.status < 500),
+      refetchOnWindowFocus: false,
+    },
+  },
 });
 
 const router = createBrowserRouter([
@@ -30,6 +41,9 @@ const router = createBrowserRouter([
           { index: true, element: <Navigate to="/alunos" replace /> },
           { path: 'alunos', element: <StudentsPage /> },
           { path: 'exercicios', element: <ExercisesPage /> },
+          { path: 'exercicios/novo', element: <ExerciseFormPage /> },
+          { path: 'exercicios/:id', element: <ExerciseDetailPage /> },
+          { path: 'exercicios/:id/editar', element: <ExerciseFormPage /> },
           { path: '*', element: <Navigate to="/alunos" replace /> },
         ],
       },

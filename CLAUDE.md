@@ -57,6 +57,9 @@ Logo SVGs will be supplied later by the owner. Until then, use `docs/brand/logo-
 - **Repo:** pnpm workspaces monorepo: `apps/web`, `apps/api`, `packages/shared`.
 - **Frontend:** React + Vite (SPA) + shadcn/ui (Tailwind), React Router, TanStack Query, react-hook-form.
 - **Backend:** Node + Fastify with `fastify-type-provider-zod`.
+  - Layout by feature, no controller/service/repository layers: one folder per feature under `apps/api/src/` (`auth/`, `media/`, `exercises/`, `students/`, `workouts/`…) with a `routes.ts` Fastify plugin that queries Drizzle directly. Pure logic worth testing goes in its own file in that folder, with the `*.test.ts` next to it.
+  - The `src/` root holds only infrastructure: `server.ts`, `app.ts` (registers plugins; public vs `requireAuth` scope), `env.ts`, `db.ts`, `schema.ts` (all tables, single file), `errors.ts`, `cli.ts`, `seed.ts`.
+  - Dependencies (`db`, `mediaDir`…) reach plugins through their register options, not module globals.
 - **Contract:** Zod schemas in `packages/shared` validate both API input and web forms. Types come from them; no OpenAPI codegen.
 - **Database:** PostgreSQL + Drizzle ORM (SQL migrations via drizzle-kit).
 - **Media:** uploaded files stored on the API's local disk (Docker volume).

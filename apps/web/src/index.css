@@ -77,6 +77,11 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Focused or scrolled-to elements stop above the fixed top bar and bottom nav. */
+  html {
+    scroll-padding-top: calc(3.5rem + env(safe-area-inset-top));
+    scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }

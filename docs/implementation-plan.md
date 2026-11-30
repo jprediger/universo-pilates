@@ -160,6 +160,15 @@ Errors use one shape: `{ error: { code, message } }`, message in pt-BR for displ
 - Wrong password shows a pt-BR error; the 6th fast attempt is rate-limited.
 - Cookie is not readable from `document.cookie`.
 
+### Status
+
+Done (`51b097d`). Acceptance verified in Chrome at 360px (mobile emulation) and with curl; the `Secure` cookie was checked on the production image. Not yet tried on a real phone or behind Cloudflare.
+
+Follow-ups:
+
+- [ ] Add a second, IP-only login rate limit (e.g. 20/min) against password spraying; the IP + email key lets one IP try one password on many emails.
+- [ ] Give `cloudflared` a static IP on a fixed compose subnet and trust only that IP in nginx (`set_real_ip_from`). Today the whole Docker range is trusted, so traffic through Docker's userland proxy (host, Docker Desktop/WSL) can forge `CF-Connecting-IP`. Do it before enabling the tunnel.
+
 ---
 
 ## Deliverable 3: Exercises and media
@@ -168,22 +177,22 @@ Errors use one shape: `{ error: { code, message } }`, message in pt-BR for displ
 
 ### Tasks
 
-- [ ] Schema: `categories`, `exercises`, `exercise_categories`. Seed script (idempotent, runs after migrations) inserting the 2 categories and ~20–30 classic exercises (mat and apparatus: The Hundred, Roll Up, Single Leg Circle, Rolling Like a Ball, Swan, Saw, Spine Stretch, Mermaid, Footwork on the Reformer…), pt-BR descriptions, categories, no media (placeholder in the UI).
-- [ ] Media storage (`/data/media`, the `media` volume):
+- [x] Schema: `categories`, `exercises`, `exercise_categories`. Seed script (idempotent, runs after migrations) inserting the 2 categories and ~20–30 classic exercises (mat and apparatus: The Hundred, Roll Up, Single Leg Circle, Rolling Like a Ball, Swan, Saw, Spine Stretch, Mermaid, Footwork on the Reformer…), pt-BR descriptions, categories, no media (placeholder in the UI).
+- [x] Media storage (`/data/media`, the `media` volume):
   - Layout: `/data/media/<studioId>/<uuid>-<variant>.<ext>`; seed media under `/data/media/seed/`.
   - `POST /uploads/photo`: magic-byte check (jpeg/png/webp), ≤ 5 MB, `sharp` → `thumb` (320px) and `display` (1280px) webp, original discarded. Returns one key; variants derive from it.
   - `POST /uploads/video`: magic-byte check (mp4/webm), ≤ 50 MB, streamed to disk (never buffered in memory); poster image processed like a photo.
   - `GET /media/:scope/:file`: auth + scope check, Range support, `Cache-Control: private, max-age=31536000, immutable`.
   - Keys are validated with a strict regex before touching the filesystem (no path traversal).
   - `shortcut:` uploads not attached to an exercise stay on disk as orphans; add a cleanup job if disk usage matters.
-- [ ] Exercise routes (see API table) with tenant checks; seed exercises are read-only.
-- [ ] Web:
+- [x] Exercise routes (see API table) with tenant checks; seed exercises are read-only.
+- [x] Web:
   - `src/platform/media.ts`: pick/capture photo (file input with `accept` and `capture`), resize to ~1600px webp in a canvas before upload, capture a video's first frame as the poster.
   - Library: thumbnail grid (2 columns on phones), search box (debounced), category filter chips, infinite or simple list, lazy-loaded images with fixed aspect ratio (no layout shift), placeholder for missing photos.
   - Exercise detail: display photo, video with poster and `preload="none"`, description, categories. Edit/archive only for studio exercises.
   - Create/edit form: name, description, categories (multi-select chips), photo, optional video; upload progress.
   - Archive with confirmation dialog.
-- [ ] Unit tests: file type/limit validation, media key regex, client resize dimensions calculation, exercise schemas.
+- [x] Unit tests: file type/limit validation, media key regex, client resize dimensions calculation, exercise schemas.
 
 ### Acceptance
 
@@ -191,6 +200,15 @@ Errors use one shape: `{ error: { code, message } }`, message in pt-BR for displ
 - A photo taken on the phone uploads, and the list loads the small thumb (check the network tab).
 - A video plays with seeking (Range) and shows its poster before playing.
 - Another studio's instructor gets 404 for the exercise and its media.
+
+### Status
+
+Done, not yet committed. Verified in Chrome at 360px (mobile emulation, light and dark) against the dev database: seed library and Alongamento/Força filter, search, create/edit/archive, a JPEG resized on the client and uploaded (grid loads `-thumb.webp`), a WebM recorded in the browser uploaded with its captured poster, playback and seeking (`206` Range), and `404` for another studio's exercise and media. The production image was built once to check `sharp` on Alpine (upload + thumb served). Not yet verified: a fresh `docker compose up` of the full stack, a real phone camera, and MP4 from a phone.
+
+Notes:
+
+- iPhones record `.mov` (QuickTime) by default, which the `mp4/webm` rule rejects with a pt-BR message. Decide whether to accept QuickTime or rely on the phone exporting MP4.
+- Photo is optional on an exercise (CLAUDE.md lists only the video as optional); confirm with the owner.
 
 ---
 
