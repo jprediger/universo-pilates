@@ -1,5 +1,14 @@
 import { sql } from 'drizzle-orm';
-import { date, index, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  date,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 const id = () => uuid().primaryKey().default(sql`gen_random_uuid()`);
 const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow();
@@ -90,4 +99,37 @@ export const students = pgTable(
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index().on(t.studioId)],
+);
+
+export const workouts = pgTable(
+  'workouts',
+  {
+    id: id(),
+    studioId: uuid()
+      .notNull()
+      .references(() => studios.id),
+    studentId: uuid()
+      .notNull()
+      .references(() => students.id, { onDelete: 'cascade' }),
+    createdBy: uuid().references(() => instructors.id, { onDelete: 'set null' }),
+    notes: text().notNull().default(''),
+    createdAt: createdAt(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.studentId, t.createdAt)],
+);
+
+export const workoutExercises = pgTable(
+  'workout_exercises',
+  {
+    workoutId: uuid()
+      .notNull()
+      .references(() => workouts.id, { onDelete: 'cascade' }),
+    position: integer().notNull(),
+    // restrict: exercises are archived, never deleted.
+    exerciseId: uuid()
+      .notNull()
+      .references(() => exercises.id, { onDelete: 'restrict' }),
+  },
+  (t) => [primaryKey({ columns: [t.workoutId, t.position] }), index().on(t.exerciseId)],
 );

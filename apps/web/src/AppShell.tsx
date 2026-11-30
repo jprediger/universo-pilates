@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { CircleUser, Dumbbell, LogOut, Users } from 'lucide-react';
 import { useState } from 'react';
-import { NavLink, Outlet, ScrollRestoration, useNavigate } from 'react-router';
+import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
 import logoIcon from '@/assets/logo-icon.png';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,8 +16,9 @@ import { logout, useMe } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 
 const tabs = [
-  { to: '/alunos', label: 'Alunos', icon: Users },
-  { to: '/exercicios', label: 'Exercícios', icon: Dumbbell },
+  // Workouts belong to students: /treinos/… keeps the Alunos tab active.
+  { to: '/alunos', also: '/treinos', label: 'Alunos', icon: Users },
+  { to: '/exercicios', also: undefined, label: 'Exercícios', icon: Dumbbell },
 ];
 
 const sideInsets =
@@ -65,6 +66,9 @@ function ProfileMenu() {
 }
 
 export function AppShell() {
+  const { pathname } = useLocation();
+  const active = (prefix: string | undefined) =>
+    prefix !== undefined && (pathname === prefix || pathname.startsWith(`${prefix}/`));
   return (
     <div className="flex min-h-dvh flex-col">
       {/* New pages open at the top; back/forward restores the previous position. */}
@@ -88,10 +92,11 @@ export function AppShell() {
         className="fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)]"
       >
         <ul className="grid grid-cols-2">
-          {tabs.map(({ to, label, icon: Icon }) => (
+          {tabs.map(({ to, also, label, icon: Icon }) => (
             <li key={to}>
-              <NavLink
+              <Link
                 to={to}
+                aria-current={active(to) || active(also) ? 'page' : undefined}
                 className="group flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground transition-colors aria-[current=page]:font-semibold aria-[current=page]:text-primary"
               >
                 <Icon
@@ -99,7 +104,7 @@ export function AppShell() {
                   aria-hidden
                 />
                 {label}
-              </NavLink>
+              </Link>
             </li>
           ))}
         </ul>

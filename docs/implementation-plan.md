@@ -55,7 +55,7 @@ exercises           id, studio_id → studios, name, description,
 exercise_categories exercise_id → exercises (cascade), category_id → categories; PK (both)
 students            id, studio_id → studios, name, phone, birth_date, notes, health_notes, updated_at
 workouts            id, studio_id → studios, student_id → students (cascade),
-                    created_by → instructors (set null), notes, updated_at
+                    created_by → instructors (set null), notes, created_at, updated_at
 workout_exercises   workout_id → workouts (cascade), position, exercise_id → exercises (restrict);
                     PK (workout_id, position)
 ```
@@ -249,20 +249,32 @@ Notes:
 
 ### Tasks
 
-- [ ] Schema: `workouts`, `workout_exercises`.
-- [ ] Routes: list per student (newest first), get, create, update (notes + full ordered exercise list, replaced in one transaction), delete, duplicate to another student of the same studio.
-- [ ] Web:
+- [x] Schema: `workouts`, `workout_exercises`.
+- [x] Routes: list per student (newest first), get, create, update (notes + full ordered exercise list, replaced in one transaction), delete, duplicate to another student of the same studio.
+- [x] Web:
   - **Treinos** tab: latest workout highlighted at the top ("Treino atual") with a "Iniciar aula" button (class mode, deliverable 6), history below with date and exercise count.
   - "Novo treino": opens the builder pre-filled with a copy of the latest workout (empty if none).
   - Builder: ordered list with drag handles (`@dnd-kit`, touch sensors), remove item, "Adicionar exercício" opens the library as a picker (same search/filter), notes field, save.
   - Workout detail: ordered exercises, notes, actions edit / duplicate to another student / delete (with confirmation).
-- [ ] Unit tests: reorder helper, "copy latest" logic, workout schemas (at least one exercise).
+- [x] Unit tests: reorder helper, "copy latest" logic, workout schemas (at least one exercise).
 
 ### Acceptance
 
 - Create a workout, reorder by dragging on a real phone, save, reopen: order kept.
 - "Novo treino" starts from the previous workout.
 - Archived exercises still show in old workouts but not in the picker.
+
+### Status
+
+Done. Migration `0004_workouts`. API checked with a script against the dev database (create, validation, other-studio student/workout/exercise → 404/400, list newest first with counts, archive rules, duplicate, delete, cascade from student delete). Verified in Chrome at 360px (light and dark): picker, mouse drag reorder kept after save, "Treino atual", "Novo treino" copying the latest. Not yet tried: drag on a real phone, edit/duplicate/delete of a workout in the browser.
+
+Notes:
+
+- Web routes: `/alunos/:id/treinos/novo`, `/treinos/:id`, `/treinos/:id/editar`; the Alunos tab stays active on `/treinos/…`.
+- Archived exercises: a saved list may keep the archived exercises the workout already had, but can't add new ones (400). "Novo treino" drops them from the copy; duplicating copies the workout exactly, archived ones included.
+- The same exercise may appear more than once (positions are the key; builder items get their own keys).
+- Duplicating to the workout's own student is rejected (400).
+- "Iniciar aula" is shown disabled with a "em breve" hint until class mode (deliverable 6).
 
 ---
 

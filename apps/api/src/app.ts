@@ -17,6 +17,7 @@ import { AppError, apiError, loggableError } from './errors';
 import { exerciseRoutes } from './exercises/routes';
 import { mediaRoutes } from './media/routes';
 import { studentRoutes } from './students/routes';
+import { workoutRoutes } from './workouts/routes';
 
 // Never log these: credentials and LGPD-sensitive student data.
 export const redactPaths = [
@@ -26,7 +27,7 @@ export const redactPaths = [
   '*.password',
   '*.healthNotes',
   '*.health_notes',
-  // Student notes.
+  // Student and workout notes.
   '*.notes',
   // Postgres errors can quote row values.
   'err.detail',
@@ -104,6 +105,7 @@ export function buildApp(env: Env, sql: Sql) {
         authed.register(exerciseRoutes, { db: auth.db, mediaDir });
         authed.register(mediaRoutes, { mediaDir });
         authed.register(studentRoutes, { db: auth.db });
+        authed.register(workoutRoutes, { db: auth.db });
       });
     },
     { prefix: '/api' },

@@ -15,6 +15,8 @@ import { LoginPage } from './pages/LoginPage';
 import { StudentDetailPage } from './pages/StudentDetailPage';
 import { StudentFormPage } from './pages/StudentFormPage';
 import { StudentsPage } from './pages/StudentsPage';
+import { WorkoutBuilderPage } from './pages/WorkoutBuilderPage';
+import { WorkoutDetailPage } from './pages/WorkoutDetailPage';
 import { followSystemTheme } from './platform/theme';
 import { RequireAuth } from './RequireAuth';
 
@@ -45,6 +47,9 @@ const router = createBrowserRouter([
           { path: 'alunos/novo', element: <StudentFormPage /> },
           { path: 'alunos/:id', element: <StudentDetailPage /> },
           { path: 'alunos/:id/editar', element: <StudentFormPage /> },
+          { path: 'alunos/:id/treinos/novo', element: <WorkoutBuilderPage mode="new" /> },
+          { path: 'treinos/:id', element: <WorkoutDetailPage /> },
+          { path: 'treinos/:id/editar', element: <WorkoutBuilderPage mode="edit" /> },
           { path: 'exercicios', element: <ExercisesPage /> },
           { path: 'exercicios/novo', element: <ExerciseFormPage /> },
           { path: 'exercicios/:id', element: <ExerciseDetailPage /> },

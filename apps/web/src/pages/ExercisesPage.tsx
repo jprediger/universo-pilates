@@ -1,13 +1,14 @@
-import { Plus, Search } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { ExerciseImage } from '@/components/ExerciseMedia';
+import {
+  ExerciseCardContent,
+  ExerciseFilters,
+  ExerciseGrid,
+  exerciseCardClass,
+} from '@/components/ExerciseBrowser';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { useCategories, useExercises } from '@/lib/exercises';
-
-const ALL = 'all';
+import { useExercises } from '@/lib/exercises';
 
 export function ExercisesPage() {
   // Filters live in the URL, so coming back from an exercise keeps them.
@@ -15,7 +16,6 @@ export function ExercisesPage() {
   const q = params.get('q') ?? '';
   const category = params.get('categoria') ?? '';
   const [search, setSearch] = useState(q);
-  const categories = useCategories();
   const exercises = useExercises(q, category);
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export function ExercisesPage() {
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
-        if (value && value !== ALL) {
+        if (value) {
           next.set('categoria', value);
         } else {
           next.delete('categoria');
@@ -68,76 +68,20 @@ export function ExercisesPage() {
         </Link>
       </Button>
 
-      <div className="relative">
-        <Search
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          type="search"
-          placeholder="Buscar por nome"
-          aria-label="Buscar exercício por nome"
-          className="pl-10"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-      </div>
+      <ExerciseFilters
+        search={search}
+        onSearchChange={setSearch}
+        category={category}
+        onCategoryChange={selectCategory}
+      />
 
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        spacing={2}
-        aria-label="Filtrar por categoria"
-        className="flex-wrap"
-        value={category || ALL}
-        onValueChange={selectCategory}
-      >
-        {[{ slug: ALL, name: 'Todos' }, ...(categories.data ?? [])].map((c) => (
-          <ToggleGroupItem
-            key={c.slug}
-            value={c.slug}
-            className="rounded-full px-4 data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
-          >
-            {c.name}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-
-      {exercises.isError ? (
-        <div className="flex flex-col items-center gap-3 py-8 text-center">
-          <p className="text-muted-foreground">{exercises.error.message}</p>
-          <Button variant="outline" onClick={() => exercises.refetch()}>
-            Tentar novamente
-          </Button>
-        </div>
-      ) : exercises.data?.length === 0 ? (
-        <p className="py-8 text-center text-muted-foreground">Nenhum exercício encontrado.</p>
-      ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-          {exercises.isPending
-            ? Array.from({ length: 6 }, (_, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: static loading placeholders
-                <li key={i} className="aspect-[4/5] animate-pulse rounded-xl bg-muted" />
-              ))
-            : exercises.data.map((exercise) => (
-                <li key={exercise.id}>
-                  <Link
-                    to={`/exercicios/${exercise.id}`}
-                    className="flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-colors outline-none hover:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                  >
-                    <ExerciseImage
-                      photoKey={exercise.photoKey}
-                      variant="thumb"
-                      className="aspect-square w-full"
-                    />
-                    <p className="line-clamp-2 min-h-[3.25rem] p-2 text-sm leading-snug font-medium">
-                      {exercise.name}
-                    </p>
-                  </Link>
-                </li>
-              ))}
-        </ul>
-      )}
+      <ExerciseGrid exercises={exercises}>
+        {(exercise) => (
+          <Link to={`/exercicios/${exercise.id}`} className={exerciseCardClass}>
+            <ExerciseCardContent exercise={exercise} />
+          </Link>
+        )}
+      </ExerciseGrid>
     </section>
   );
 }

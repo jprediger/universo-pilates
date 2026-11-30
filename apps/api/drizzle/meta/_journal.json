@@ -29,6 +29,13 @@
       "when": 1796064308788,
       "tag": "0003_students",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796064694891,
+      "tag": "0004_workouts",
+      "breakpoints": true
     }
   ]
 }
