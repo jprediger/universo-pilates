@@ -36,6 +36,13 @@
       "when": 1796064694891,
       "tag": "0004_workouts",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796080261822,
+      "tag": "0005_workout_date",
+      "breakpoints": true
     }
   ]
 }

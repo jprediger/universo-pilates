@@ -5,7 +5,7 @@ import {
   workoutListResponseSchema,
   workoutSchema,
 } from '@universo/shared';
-import { and, asc, count, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, lt } from 'drizzle-orm';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { Db } from '../db';
@@ -18,6 +18,8 @@ export interface WorkoutOptions {
 }
 
 const idParams = z.object({ id: z.uuid() });
+/** How many exercise names each item of the workout list carries. */
+const LIST_NAMES = 4;
 
 async function studentExists(db: Db, id: string, studioId: string) {
   const [row] = await db
@@ -53,6 +55,7 @@ async function loadWorkout(db: Db, id: string, studioId: string): Promise<Workou
   return {
     id: row.id,
     studentId: row.studentId,
+    date: row.date,
     notes: row.notes,
     createdAt: row.createdAt.toISOString(),
     exercises: items.map(({ archivedAt, ...e }) => ({ ...e, archived: archivedAt !== null })),
@@ -107,7 +110,9 @@ export const workoutRoutes: FastifyPluginAsyncZod<WorkoutOptions> = async (app, 
       const rows = await db
         .select({
           id: workouts.id,
+          date: workouts.date,
           createdAt: workouts.createdAt,
+          notes: workouts.notes,
           exerciseCount: count(workoutExercises.position),
         })
         .from(workouts)
@@ -116,8 +121,29 @@ export const workoutRoutes: FastifyPluginAsyncZod<WorkoutOptions> = async (app, 
           and(eq(workouts.studentId, request.params.id), eq(workouts.studioId, request.studioId)),
         )
         .groupBy(workouts.id)
-        .orderBy(desc(workouts.createdAt));
-      return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
+        .orderBy(desc(workouts.date), desc(workouts.createdAt));
+      // Positions are 0..n-1 (see insertExercises), so `< 4` is the first four.
+      const names = rows.length
+        ? await db
+            .select({ workoutId: workoutExercises.workoutId, name: exercises.name })
+            .from(workoutExercises)
+            .innerJoin(exercises, eq(workoutExercises.exerciseId, exercises.id))
+            .where(
+              and(
+                inArray(
+                  workoutExercises.workoutId,
+                  rows.map((r) => r.id),
+                ),
+                lt(workoutExercises.position, LIST_NAMES),
+              ),
+            )
+            .orderBy(asc(workoutExercises.position))
+        : [];
+      return rows.map((r) => ({
+        ...r,
+        createdAt: r.createdAt.toISOString(),
+        exerciseNames: names.filter((n) => n.workoutId === r.id).map((n) => n.name),
+      }));
     },
   );
 
@@ -139,6 +165,7 @@ export const workoutRoutes: FastifyPluginAsyncZod<WorkoutOptions> = async (app, 
             studioId,
             studentId: request.params.id,
             createdBy: request.instructor.id,
+            date: request.body.date,
             notes: request.body.notes,
           },
           request.body.exerciseIds,
@@ -170,7 +197,7 @@ export const workoutRoutes: FastifyPluginAsyncZod<WorkoutOptions> = async (app, 
       await db.transaction(async (tx) => {
         await tx
           .update(workouts)
-          .set({ notes: request.body.notes, updatedAt: new Date() })
+          .set({ date: request.body.date, notes: request.body.notes, updatedAt: new Date() })
           .where(and(eq(workouts.id, id), eq(workouts.studioId, studioId)));
         await tx.delete(workoutExercises).where(eq(workoutExercises.workoutId, id));
         await insertExercises(tx, id, request.body.exerciseIds);
@@ -190,7 +217,7 @@ export const workoutRoutes: FastifyPluginAsyncZod<WorkoutOptions> = async (app, 
     return reply.code(204).send();
   });
 
-  // An exact copy (archived exercises included) for another student of the same studio.
+  // An exact copy (class date and archived exercises included) for another student of the same studio.
   app.post(
     '/workouts/:id/duplicate',
     {
@@ -212,6 +239,7 @@ export const workoutRoutes: FastifyPluginAsyncZod<WorkoutOptions> = async (app, 
             studioId,
             studentId: request.body.studentId,
             createdBy: request.instructor.id,
+            date: source.date,
             notes: source.notes,
           },
           source.exercises.map((e) => e.exerciseId),

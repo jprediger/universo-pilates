@@ -145,8 +145,8 @@ function DeleteWorkout({ workout }: { workout: Workout }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Excluir treino?</AlertDialogTitle>
           <AlertDialogDescription>
-            O treino de {formatWorkoutDate(workout.createdAt)} será excluído definitivamente. Esta
-            ação não pode ser desfeita.
+            O treino de {formatWorkoutDate(workout.date)} será excluído definitivamente. Esta ação
+            não pode ser desfeita.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -169,7 +169,7 @@ function WorkoutView({ workout }: { workout: Workout }) {
   return (
     <article className="flex flex-col gap-5">
       <PageHeader
-        title={`Treino de ${formatWorkoutDate(workout.createdAt)}`}
+        title={`Treino de ${formatWorkoutDate(workout.date)}`}
         fallback={studentTab(workout.studentId)}
         action={
           <Button variant="ghost" size="icon" className="-mr-3" asChild>

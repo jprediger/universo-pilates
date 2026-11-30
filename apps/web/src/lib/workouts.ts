@@ -49,6 +49,7 @@ export function deleteWorkout(id: string) {
 type BuilderExercise = Pick<WorkoutExercise, 'exerciseId' | 'name' | 'photoKey' | 'archived'>;
 export type BuilderItem = BuilderExercise & { key: string };
 export interface BuilderState {
+  date: string;
   notes: string;
   items: BuilderItem[];
 }
@@ -69,21 +70,55 @@ export function moveItem(items: BuilderItem[], activeKey: string, overKey: strin
 
 /** Builder state for editing `workout` (its archived exercises may stay). */
 export const builderFrom = (workout: Workout): BuilderState => ({
+  date: workout.date,
   notes: workout.notes,
   items: workout.exercises.map(toBuilderItem),
 });
 
-/** A new workout starts as a copy of the latest one, minus archived exercises. */
-export const copyLatest = (latest: Workout | undefined): BuilderState =>
+/** A new workout (class on `today`) starts as a copy of the latest one, minus archived exercises. */
+export const copyLatest = (latest: Workout | undefined, today: string): BuilderState =>
   latest
-    ? builderFrom({ ...latest, exercises: latest.exercises.filter((e) => !e.archived) })
-    : { notes: '', items: [] };
+    ? {
+        ...builderFrom({ ...latest, exercises: latest.exercises.filter((e) => !e.archived) }),
+        date: today,
+      }
+    : { date: today, notes: '', items: [] };
 
-const dateFormat = new Intl.DateTimeFormat('pt-BR', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-});
-export const formatWorkoutDate = (iso: string) => dateFormat.format(new Date(iso));
+// Class dates are calendar dates (`YYYY-MM-DD`): handled as UTC midnights so no time zone or DST
+// change shifts them.
+const parts = (date: string) => date.split('-').map(Number) as [number, number, number];
+const utcDay = (date: string) => {
+  const [y, m, d] = parts(date);
+  return new Date(Date.UTC(y, m - 1, d));
+};
+const pad = (n: number) => String(n).padStart(2, '0');
 
-export const exerciseCount = (n: number) => (n === 1 ? '1 exercício' : `${n} exercícios`);
+/** `dd/mm/yyyy` */
+export const formatWorkoutDate = (date: string) => {
+  const [y, m, d] = parts(date);
+  return `${pad(d)}/${pad(m)}/${y}`;
+};
+
+/** "Hoje", "Amanhã", "Ontem", "Em 3 dias", "Há 7 dias". */
+export function relativeDayLabel(date: string, today: string) {
+  const days = Math.round((utcDay(date).getTime() - utcDay(today).getTime()) / 86_400_000);
+  if (days === 0) {
+    return 'Hoje';
+  }
+  if (days === 1) {
+    return 'Amanhã';
+  }
+  if (days === -1) {
+    return 'Ontem';
+  }
+  return days > 0 ? `Em ${days} dias` : `Há ${-days} dias`;
+}
+
+const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+/** "Qui, 03/12"; the year is added when it isn't the current one ("Qua, 31/12/2025"). */
+export function cardDateLabel(date: string, today: string) {
+  const [y, m, d] = parts(date);
+  const year = y === parts(today)[0] ? '' : `/${y}`;
+  return `${weekdays[utcDay(date).getUTCDay()]}, ${pad(d)}/${pad(m)}${year}`;
+}

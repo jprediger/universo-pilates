@@ -112,11 +112,13 @@ export const workouts = pgTable(
       .notNull()
       .references(() => students.id, { onDelete: 'cascade' }),
     createdBy: uuid().references(() => instructors.id, { onDelete: 'set null' }),
+    // The class date; the student's current workout is the one with the latest date.
+    date: date().notNull(),
     notes: text().notNull().default(''),
     createdAt: createdAt(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index().on(t.studentId, t.createdAt)],
+  (t) => [index().on(t.studentId, t.date, t.createdAt)],
 );
 
 export const workoutExercises = pgTable(

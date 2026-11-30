@@ -55,7 +55,8 @@ exercises           id, studio_id → studios, name, description,
 exercise_categories exercise_id → exercises (cascade), category_id → categories; PK (both)
 students            id, studio_id → studios, name, phone, birth_date, notes, health_notes, updated_at
 workouts            id, studio_id → studios, student_id → students (cascade),
-                    created_by → instructors (set null), notes, created_at, updated_at
+                    created_by → instructors (set null), date (class date, not null),
+                    notes, created_at, updated_at
 workout_exercises   workout_id → workouts (cascade), position, exercise_id → exercises (restrict);
                     PK (workout_id, position)
 ```
@@ -86,10 +87,10 @@ All routes under `/api`. JSON only, except uploads (multipart). Every route exce
 | GET | `/students?q=` | no `health_notes` |
 | GET/PATCH/DELETE | `/students/:id` | |
 | POST | `/students` | |
-| GET | `/students/:id/workouts` | newest first, with exercise count |
-| POST | `/students/:id/workouts` | `{ notes, exerciseIds[] }` |
+| GET | `/students/:id/workouts` | latest `date` first (then `created_at`), with date, notes, exercise count and the first 4 exercise names |
+| POST | `/students/:id/workouts` | `{ date, notes, exerciseIds[] }` |
 | GET/PATCH/DELETE | `/workouts/:id` | GET includes exercises in order |
-| POST | `/workouts/:id/duplicate` | `{ studentId }` |
+| POST | `/workouts/:id/duplicate` | `{ studentId }`; keeps the source's date |
 
 Errors use one shape: `{ error: { code, message } }`, message in pt-BR for display.
 
@@ -267,6 +268,8 @@ Notes:
 ### Status
 
 Done. Migration `0004_workouts`. API checked with a script against the dev database (create, validation, other-studio student/workout/exercise → 404/400, list newest first with counts, archive rules, duplicate, delete, cascade from student delete). Verified in Chrome at 360px (light and dark): picker, mouse drag reorder kept after save, "Treino atual", "Novo treino" copying the latest. Not yet tried: drag on a real phone, edit/duplicate/delete of a workout in the browser.
+
+Class date (migration `0005_workout_date`, backfilled from `created_at` in America/Sao_Paulo): each workout has a `date` ("Data da aula" in the builder, today by default, 2000 up to a year ahead). The current workout is the one with the latest date, even a future one. The Treinos tab is now a list of cards (date, relative day, first exercise names; the first card highlighted with notes and "Iniciar aula", the others with a play button); the separate history list is gone.
 
 Notes:
 

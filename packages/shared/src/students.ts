@@ -1,10 +1,9 @@
 import { z } from 'zod';
 
-/** Today as `YYYY-MM-DD` in the local time zone (ISO dates compare as strings). */
-const localToday = () => {
-  const now = new Date();
+/** `date` as `YYYY-MM-DD` in the local time zone (ISO dates compare as strings). */
+export const localIsoDate = (date = new Date()) => {
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 };
 
 /**
@@ -37,7 +36,7 @@ const birthDateSchema = z.union([
   z.iso
     .date('Data inválida.')
     .refine((d) => d >= '1900-01-01', 'Data inválida.')
-    .refine((d) => d <= localToday(), 'A data não pode ser no futuro.'),
+    .refine((d) => d <= localIsoDate(), 'A data não pode ser no futuro.'),
 ]);
 
 const longText = z.string().trim().max(4000, 'Texto longo demais.');

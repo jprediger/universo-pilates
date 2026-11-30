@@ -18,7 +18,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { type WorkoutData, workoutInputSchema } from '@universo/shared';
+import { localIsoDate, type WorkoutData, workoutInputSchema } from '@universo/shared';
 import { GripVertical, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
@@ -32,6 +32,7 @@ import {
 import { ExerciseImage } from '@/components/ExerciseMedia';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Sheet,
@@ -183,7 +184,9 @@ function WorkoutBuilder({
   const queryClient = useQueryClient();
   const [items, setItems] = useState(initial.items);
   const [notes, setNotes] = useState(initial.notes);
+  const [date, setDate] = useState(initial.date);
   const [error, setError] = useState<string>();
+  const [dateError, setDateError] = useState<string>();
   const sensors = useSensors(
     useSensor(MouseSensor),
     useSensor(TouchSensor),
@@ -208,11 +211,14 @@ function WorkoutBuilder({
   function submit(event: React.FormEvent) {
     event.preventDefault();
     const parsed = workoutInputSchema.safeParse({
+      date,
       notes,
       exerciseIds: items.map((i) => i.exerciseId),
     });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message);
+      const { issues } = parsed.error;
+      setDateError(issues.find((i) => i.path[0] === 'date')?.message);
+      setError(issues.find((i) => i.path[0] !== 'date')?.message);
       return;
     }
     save.mutate(parsed.data);
@@ -246,6 +252,27 @@ function WorkoutBuilder({
 
   return (
     <form noValidate className="flex flex-col gap-5" onSubmit={submit}>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="date">Data da aula</Label>
+        <Input
+          id="date"
+          type="date"
+          required
+          value={date}
+          aria-invalid={dateError ? true : undefined}
+          aria-describedby={dateError ? 'date-error' : undefined}
+          onChange={(event) => {
+            setDate(event.target.value);
+            setDateError(undefined);
+          }}
+        />
+        {dateError && (
+          <p id="date-error" className="text-sm text-destructive">
+            {dateError}
+          </p>
+        )}
+      </div>
+
       <section className="flex flex-col gap-3">
         <h2 className="text-base font-semibold">Exercícios</h2>
         {items.length === 0 ? (
@@ -320,7 +347,9 @@ function NewWorkout({ studentId }: { studentId: string }) {
   } else if (workouts.isError || latest.isError) {
     body = failed((workouts.error ?? latest.error)?.message ?? '');
   } else {
-    body = <WorkoutBuilder initial={copyLatest(latest.data)} target={{ studentId }} />;
+    body = (
+      <WorkoutBuilder initial={copyLatest(latest.data, localIsoDate())} target={{ studentId }} />
+    );
   }
   return (
     <>

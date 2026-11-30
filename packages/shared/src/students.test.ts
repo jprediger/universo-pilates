@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { studentInputSchema, studentSummarySchema } from './students';
+import { localIsoDate, studentInputSchema, studentSummarySchema } from './students';
 
 const valid = {
   name: '  Ana Souza ',
@@ -73,5 +73,12 @@ describe('studentSummarySchema', () => {
     });
     expect(item).not.toHaveProperty('healthNotes');
     expect(item).not.toHaveProperty('notes');
+  });
+});
+
+describe('localIsoDate', () => {
+  it('uses the local calendar date, zero-padded', () => {
+    expect(localIsoDate(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
+    expect(localIsoDate(new Date(2026, 11, 31, 0, 0))).toBe('2026-12-31');
   });
 });

@@ -1,10 +1,21 @@
 import { z } from 'zod';
+import { localIsoDate } from './students';
+
+/** The class date, `YYYY-MM-DD`: from 2000 up to a year ahead (workouts may be built in advance). */
+export const workoutDateSchema = z.iso
+  .date('Informe a data da aula.')
+  .refine((d) => d >= '2000-01-01', 'Data inválida.')
+  .refine((d) => {
+    const now = new Date();
+    return d <= localIsoDate(new Date(now.getFullYear() + 1, now.getMonth(), now.getDate()));
+  }, 'A data pode ser no máximo um ano à frente.');
 
 /**
- * Body of POST /students/:id/workouts and PATCH /workouts/:id (PATCH replaces notes and the
- * whole ordered list). The same exercise may appear more than once.
+ * Body of POST /students/:id/workouts and PATCH /workouts/:id (PATCH replaces the date, notes and
+ * the whole ordered list). The same exercise may appear more than once.
  */
 export const workoutInputSchema = z.object({
+  date: workoutDateSchema,
   notes: z.string().trim().max(4000, 'Texto longo demais.'),
   exerciseIds: z
     .array(z.uuid())
@@ -18,11 +29,15 @@ export const workoutDuplicateSchema = z.object({ studentId: z.uuid() });
 
 export const workoutSummarySchema = z.object({
   id: z.uuid(),
+  date: z.iso.date(),
   createdAt: z.iso.datetime({ offset: true }),
   exerciseCount: z.number().int(),
+  /** The first few exercise names, in order (see `exerciseCount` for the total). */
+  exerciseNames: z.array(z.string()),
+  notes: z.string(),
 });
 export type WorkoutSummary = z.infer<typeof workoutSummarySchema>;
-/** Newest first: the first item is the student's current workout. */
+/** Latest class date first (then newest created): the first item is the current workout. */
 export const workoutListResponseSchema = z.array(workoutSummarySchema);
 
 export const workoutExerciseSchema = z.object({
@@ -40,6 +55,7 @@ export type WorkoutExercise = z.infer<typeof workoutExerciseSchema>;
 export const workoutSchema = z.object({
   id: z.uuid(),
   studentId: z.uuid(),
+  date: z.iso.date(),
   notes: z.string(),
   createdAt: z.iso.datetime({ offset: true }),
   exercises: z.array(workoutExerciseSchema),
