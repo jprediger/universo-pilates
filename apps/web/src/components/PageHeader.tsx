@@ -37,7 +37,8 @@ export function PageHeader({
       >
         <ArrowLeft aria-hidden className="size-6" />
       </Button>
-      <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{title}</h1>
+      {/* No empty heading while the page is loading. */}
+      {title && <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{title}</h1>}
       {action}
     </div>,
     slot,

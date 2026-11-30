@@ -1,4 +1,3 @@
-import { arrayMove } from '@dnd-kit/sortable';
 import { useQuery } from '@tanstack/react-query';
 import {
   type Workout,
@@ -65,7 +64,13 @@ export const toBuilderItem = (exercise: BuilderExercise): BuilderItem => ({
 export function moveItem(items: BuilderItem[], activeKey: string, overKey: string) {
   const from = items.findIndex((i) => i.key === activeKey);
   const to = items.findIndex((i) => i.key === overKey);
-  return from < 0 || to < 0 || from === to ? items : arrayMove(items, from, to);
+  if (from < 0 || to < 0 || from === to) {
+    return items;
+  }
+  // Not dnd-kit's arrayMove: importing it would pull dnd-kit into every page using this file.
+  const moved = items.slice();
+  moved.splice(to, 0, ...moved.splice(from, 1));
+  return moved;
 }
 
 /** Builder state for editing `workout` (its archived exercises may stay). */

@@ -1,6 +1,7 @@
 import { ChevronRight, Plus, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { QueryError } from '@/components/QueryError';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatPhone, useStudents } from '@/lib/students';
@@ -50,12 +51,7 @@ export function StudentsPage() {
       </div>
 
       {students.isError ? (
-        <div className="flex flex-col items-center gap-3 py-8 text-center">
-          <p className="text-muted-foreground">{students.error.message}</p>
-          <Button variant="outline" onClick={() => students.refetch()}>
-            Tentar novamente
-          </Button>
-        </div>
+        <QueryError error={students.error} onRetry={() => students.refetch()} />
       ) : students.data?.length === 0 ? (
         <p className="py-8 text-center text-muted-foreground">
           {q ? 'Nenhum aluno encontrado.' : 'Nenhum aluno cadastrado ainda.'}

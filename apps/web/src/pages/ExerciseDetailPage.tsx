@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { ExerciseImage, ExerciseVideo } from '@/components/ExerciseMedia';
 import { PageHeader } from '@/components/PageHeader';
+import { QueryError } from '@/components/QueryError';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -45,7 +46,7 @@ export function ExerciseDetailPage() {
     return (
       <div className="flex flex-col gap-4">
         <PageHeader fallback="/exercicios" />
-        <p className="py-8 text-center text-muted-foreground">{exercise.error.message}</p>
+        <QueryError error={exercise.error} onRetry={() => exercise.refetch()} />
       </div>
     );
   }

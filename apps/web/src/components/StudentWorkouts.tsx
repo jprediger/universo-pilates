@@ -1,6 +1,7 @@
 import { localIsoDate, type WorkoutSummary } from '@universo/shared';
 import { CalendarDays, Play, Plus } from 'lucide-react';
 import { Link } from 'react-router';
+import { QueryError } from '@/components/QueryError';
 import { Button } from '@/components/ui/button';
 import { cardDateLabel, relativeDayLabel, useStudentWorkouts } from '@/lib/workouts';
 
@@ -77,14 +78,7 @@ export function StudentWorkouts({ studentId }: { studentId: string }) {
     return <div className="h-40 animate-pulse rounded-xl bg-muted" />;
   }
   if (workouts.isError) {
-    return (
-      <div className="flex flex-col items-center gap-3 py-8 text-center">
-        <p className="text-muted-foreground">{workouts.error.message}</p>
-        <Button variant="outline" onClick={() => workouts.refetch()}>
-          Tentar novamente
-        </Button>
-      </div>
-    );
+    return <QueryError error={workouts.error} onRetry={() => workouts.refetch()} />;
   }
 
   if (workouts.data.length === 0) {

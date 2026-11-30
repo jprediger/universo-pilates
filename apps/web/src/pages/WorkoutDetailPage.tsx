@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { ExerciseImage } from '@/components/ExerciseMedia';
 import { PageHeader } from '@/components/PageHeader';
+import { QueryError } from '@/components/QueryError';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -88,7 +89,7 @@ function DuplicateWorkout({ workout }: { workout: Workout }) {
             />
           </div>
           {students.isError ? (
-            <p className="py-6 text-center text-muted-foreground">{students.error.message}</p>
+            <QueryError error={students.error} onRetry={() => students.refetch()} />
           ) : others?.length === 0 ? (
             <p className="py-6 text-center text-muted-foreground">Nenhum aluno encontrado.</p>
           ) : (
@@ -248,7 +249,7 @@ export function WorkoutDetailPage() {
     return (
       <div className="flex flex-col gap-4">
         <PageHeader fallback="/alunos" />
-        <p className="py-8 text-center text-muted-foreground">{workout.error.message}</p>
+        <QueryError error={workout.error} onRetry={() => workout.refetch()} />
       </div>
     );
   }

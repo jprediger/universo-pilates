@@ -5,23 +5,24 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
+import { toast } from 'sonner';
 import { AppShell } from './AppShell';
+import { QueryError } from './components/QueryError';
 import { Toaster } from './components/ui/sonner';
 import { ApiRequestError } from './lib/api';
-import { ClassModePage } from './pages/ClassModePage';
-import { ExerciseDetailPage } from './pages/ExerciseDetailPage';
-import { ExerciseFormPage } from './pages/ExerciseFormPage';
-import { ExercisesPage } from './pages/ExercisesPage';
 import { LoginPage } from './pages/LoginPage';
-import { StudentDetailPage } from './pages/StudentDetailPage';
-import { StudentFormPage } from './pages/StudentFormPage';
 import { StudentsPage } from './pages/StudentsPage';
-import { WorkoutBuilderPage } from './pages/WorkoutBuilderPage';
-import { WorkoutDetailPage } from './pages/WorkoutDetailPage';
+import { registerServiceWorker } from './platform/pwa';
 import { followSystemTheme } from './platform/theme';
 import { RequireAuth } from './RequireAuth';
 
 followSystemTheme();
+registerServiceWorker((activate) =>
+  toast('Nova versão disponível', {
+    duration: Number.POSITIVE_INFINITY,
+    action: { label: 'Atualizar', onClick: activate },
+  }),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -39,24 +40,82 @@ const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   {
     element: <RequireAuth />,
+    // A lazy route chunk can fail to load (offline, or a deploy replaced it): offer a reload.
+    errorElement: (
+      <main className="flex h-dvh flex-col items-center justify-center p-4">
+        <QueryError
+          error={new Error('Não foi possível carregar esta tela.')}
+          onRetry={() => window.location.reload()}
+        />
+      </main>
+    ),
     children: [
       // Full screen: no top bar or bottom nav.
-      { path: 'aula/:workoutId', element: <ClassModePage /> },
+      {
+        path: 'aula/:workoutId',
+        lazy: () => import('./pages/ClassModePage').then((m) => ({ Component: m.ClassModePage })),
+      },
       {
         element: <AppShell />,
         children: [
           { index: true, element: <Navigate to="/alunos" replace /> },
           { path: 'alunos', element: <StudentsPage /> },
-          { path: 'alunos/novo', element: <StudentFormPage /> },
-          { path: 'alunos/:id', element: <StudentDetailPage /> },
-          { path: 'alunos/:id/editar', element: <StudentFormPage /> },
-          { path: 'alunos/:id/treinos/novo', element: <WorkoutBuilderPage mode="new" /> },
-          { path: 'treinos/:id', element: <WorkoutDetailPage /> },
-          { path: 'treinos/:id/editar', element: <WorkoutBuilderPage mode="edit" /> },
-          { path: 'exercicios', element: <ExercisesPage /> },
-          { path: 'exercicios/novo', element: <ExerciseFormPage /> },
-          { path: 'exercicios/:id', element: <ExerciseDetailPage /> },
-          { path: 'exercicios/:id/editar', element: <ExerciseFormPage /> },
+          {
+            path: 'alunos/novo',
+            lazy: () =>
+              import('./pages/StudentFormPage').then((m) => ({ Component: m.StudentFormPage })),
+          },
+          {
+            path: 'alunos/:id',
+            lazy: () =>
+              import('./pages/StudentDetailPage').then((m) => ({ Component: m.StudentDetailPage })),
+          },
+          {
+            path: 'alunos/:id/editar',
+            lazy: () =>
+              import('./pages/StudentFormPage').then((m) => ({ Component: m.StudentFormPage })),
+          },
+          {
+            path: 'alunos/:id/treinos/novo',
+            lazy: () =>
+              import('./pages/WorkoutBuilderPage').then((m) => ({
+                element: <m.WorkoutBuilderPage mode="new" />,
+              })),
+          },
+          {
+            path: 'treinos/:id',
+            lazy: () =>
+              import('./pages/WorkoutDetailPage').then((m) => ({ Component: m.WorkoutDetailPage })),
+          },
+          {
+            path: 'treinos/:id/editar',
+            lazy: () =>
+              import('./pages/WorkoutBuilderPage').then((m) => ({
+                element: <m.WorkoutBuilderPage mode="edit" />,
+              })),
+          },
+          {
+            path: 'exercicios',
+            lazy: () =>
+              import('./pages/ExercisesPage').then((m) => ({ Component: m.ExercisesPage })),
+          },
+          {
+            path: 'exercicios/novo',
+            lazy: () =>
+              import('./pages/ExerciseFormPage').then((m) => ({ Component: m.ExerciseFormPage })),
+          },
+          {
+            path: 'exercicios/:id',
+            lazy: () =>
+              import('./pages/ExerciseDetailPage').then((m) => ({
+                Component: m.ExerciseDetailPage,
+              })),
+          },
+          {
+            path: 'exercicios/:id/editar',
+            lazy: () =>
+              import('./pages/ExerciseFormPage').then((m) => ({ Component: m.ExerciseFormPage })),
+          },
           { path: '*', element: <Navigate to="/alunos" replace /> },
         ],
       },

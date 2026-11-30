@@ -15,6 +15,7 @@ import { useLocation, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { ExerciseImage, ExerciseVideo } from '@/components/ExerciseMedia';
 import { PageHeader } from '@/components/PageHeader';
+import { QueryError } from '@/components/QueryError';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -280,11 +281,12 @@ function EditExercise({ id }: { id: string }) {
   if (exercise.isPending) {
     return <div className="h-64 animate-pulse rounded-xl bg-muted" />;
   }
-  if (exercise.isError || exercise.data.archived) {
+  if (exercise.isError) {
+    return <QueryError error={exercise.error} onRetry={() => exercise.refetch()} />;
+  }
+  if (exercise.data.archived) {
     return (
-      <p className="py-8 text-center text-muted-foreground">
-        {exercise.error?.message ?? 'Este exercício não pode ser editado.'}
-      </p>
+      <p className="py-8 text-center text-muted-foreground">Este exercício não pode ser editado.</p>
     );
   }
   return <ExerciseForm exercise={exercise.data} />;

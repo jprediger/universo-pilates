@@ -4,6 +4,7 @@ import { MessageCircle, Pencil, Phone, Trash2 } from 'lucide-react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/PageHeader';
+import { QueryError } from '@/components/QueryError';
 import { StudentWorkouts } from '@/components/StudentWorkouts';
 import {
   AlertDialog,
@@ -111,7 +112,7 @@ export function StudentDetailPage() {
     return (
       <div className="flex flex-col gap-4">
         <PageHeader fallback="/alunos" />
-        <p className="py-8 text-center text-muted-foreground">{student.error.message}</p>
+        <QueryError error={student.error} onRetry={() => student.refetch()} />
       </div>
     );
   }

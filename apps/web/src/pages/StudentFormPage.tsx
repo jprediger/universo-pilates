@@ -10,6 +10,7 @@ import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/PageHeader';
+import { QueryError } from '@/components/QueryError';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -163,7 +164,7 @@ function EditStudent({ id }: { id: string }) {
     return <div className="h-64 animate-pulse rounded-xl bg-muted" />;
   }
   if (student.isError) {
-    return <p className="py-8 text-center text-muted-foreground">{student.error.message}</p>;
+    return <QueryError error={student.error} onRetry={() => student.refetch()} />;
   }
   return <StudentForm student={student.data} />;
 }

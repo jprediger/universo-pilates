@@ -16,13 +16,13 @@
   --secondary: #ced4c4;
   --secondary-foreground: #1a2b20;
   --muted: #efebe1;
-  --muted-foreground: #56665a;
+  --muted-foreground: #4a5a4e;
   --accent: #ced4c4;
   --accent-foreground: #1a2b20;
   --destructive: #b42318;
   --border: #e2ddd0;
-  --input: #d6d1c3;
-  --ring: #748c6a;
+  --input: #8a9282;
+  --ring: #294a34;
 }
 
 .dark {
@@ -42,7 +42,7 @@
   --accent-foreground: #ecebe6;
   --destructive: #f97066;
   --border: #2e2e2b;
-  --input: #3a3a36;
+  --input: #73726b;
   --ring: #a9be9f;
 }
 
@@ -75,7 +75,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   /* Focused or scrolled-to elements stop above the fixed top bar and bottom nav. */
   html {

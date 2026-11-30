@@ -31,6 +31,7 @@ import {
 } from '@/components/ExerciseBrowser';
 import { ExerciseImage } from '@/components/ExerciseMedia';
 import { PageHeader } from '@/components/PageHeader';
+import { QueryError } from '@/components/QueryError';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -332,9 +333,6 @@ function WorkoutBuilder({
 }
 
 const loading = <div className="h-64 animate-pulse rounded-xl bg-muted" />;
-const failed = (message: string) => (
-  <p className="py-8 text-center text-muted-foreground">{message}</p>
-);
 
 /** New workout: a copy of the student's latest one. */
 function NewWorkout({ studentId }: { studentId: string }) {
@@ -344,8 +342,10 @@ function NewWorkout({ studentId }: { studentId: string }) {
   let body: React.ReactNode;
   if (workouts.isPending || (workouts.data?.[0] && latest.isPending)) {
     body = loading;
-  } else if (workouts.isError || latest.isError) {
-    body = failed((workouts.error ?? latest.error)?.message ?? '');
+  } else if (workouts.isError) {
+    body = <QueryError error={workouts.error} onRetry={() => workouts.refetch()} />;
+  } else if (latest.isError) {
+    body = <QueryError error={latest.error} onRetry={() => latest.refetch()} />;
   } else {
     body = (
       <WorkoutBuilder initial={copyLatest(latest.data, localIsoDate())} target={{ studentId }} />
@@ -368,7 +368,7 @@ function EditWorkout({ workoutId }: { workoutId: string }) {
       {workout.isPending ? (
         loading
       ) : workout.isError ? (
-        failed(workout.error.message)
+        <QueryError error={workout.error} onRetry={() => workout.refetch()} />
       ) : (
         <WorkoutBuilder initial={builderFrom(workout.data)} target={{ workoutId }} />
       )}

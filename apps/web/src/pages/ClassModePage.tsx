@@ -89,7 +89,7 @@ function ClassView({ workout }: { workout: Workout }) {
   }, [api]);
 
   return (
-    <div className={screen}>
+    <main className={screen}>
       <header className="flex items-center gap-2 px-2 py-1">
         <ExitButton to={`/alunos/${workout.studentId}?aba=treinos`} />
         <p aria-live="polite" className="flex-1 text-center font-medium tabular-nums">
@@ -139,7 +139,7 @@ function ClassView({ workout }: { workout: Workout }) {
         <CarouselPrevious className="top-[37.5%] left-2 hidden size-11 md:inline-flex" />
         <CarouselNext className="top-[37.5%] right-2 hidden size-11 md:inline-flex" />
       </Carousel>
-    </div>
+    </main>
   );
 }
 
@@ -152,16 +152,16 @@ export function ClassModePage() {
 
   if (workout.isPending) {
     return (
-      <div className={screen}>
+      <main className={screen}>
         <div className="h-13" />
         <div className="aspect-[4/3] w-full animate-pulse bg-muted" />
         <div className="m-4 h-8 w-2/3 animate-pulse rounded-md bg-muted" />
-      </div>
+      </main>
     );
   }
   if (workout.isError) {
     return (
-      <div className={screen}>
+      <main className={screen}>
         <header className="px-2 py-1">
           <ExitButton to="/alunos" />
         </header>
@@ -171,7 +171,7 @@ export function ClassModePage() {
             Tentar novamente
           </Button>
         </div>
-      </div>
+      </main>
     );
   }
   return <ClassView workout={workout.data} />;

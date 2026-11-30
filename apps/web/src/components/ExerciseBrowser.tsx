@@ -2,7 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import type { ExerciseSummary } from '@universo/shared';
 import { Search } from 'lucide-react';
 import { ExerciseImage } from '@/components/ExerciseMedia';
-import { Button } from '@/components/ui/button';
+import { QueryError } from '@/components/QueryError';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useCategories } from '@/lib/exercises';
@@ -90,14 +90,7 @@ export function ExerciseGrid({
   children: (exercise: ExerciseSummary) => React.ReactNode;
 }) {
   if (exercises.isError) {
-    return (
-      <div className="flex flex-col items-center gap-3 py-8 text-center">
-        <p className="text-muted-foreground">{exercises.error.message}</p>
-        <Button variant="outline" onClick={() => exercises.refetch()}>
-          Tentar novamente
-        </Button>
-      </div>
-    );
+    return <QueryError error={exercises.error} onRetry={() => exercises.refetch()} />;
   }
   if (exercises.data?.length === 0) {
     return <p className="py-8 text-center text-muted-foreground">Nenhum exercício encontrado.</p>;
