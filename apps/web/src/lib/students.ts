@@ -41,9 +41,30 @@ export function ageOn(birthDate: string, today: Date) {
 
 export const formatBirthDate = (birthDate: string) => birthDate.split('-').reverse().join('/');
 
+/**
+ * Formats typed or pasted input as "(DD) NNNNN-NNNN", progressively. Keeps only what the shared
+ * phone schema accepts: digits, a leading 55 country code dropped, at most DDD + 9 digits.
+ */
+export function maskPhone(input: string) {
+  let digits = input.replace(/\D/g, '');
+  if (digits.length > 11 && digits.startsWith('55')) {
+    digits = digits.slice(2);
+  }
+  digits = digits.slice(0, 11);
+  if (digits.length <= 2) {
+    return digits && `(${digits}`;
+  }
+  const ddd = `(${digits.slice(0, 2)}) `;
+  const number = digits.slice(2);
+  if (number.length <= 4) {
+    return ddd + number;
+  }
+  const split = number.length === 9 ? 5 : 4;
+  return `${ddd}${number.slice(0, split)}-${number.slice(split)}`;
+}
+
 /** Phones are stored as DDD + number digits (see the shared student schema). */
-export const formatPhone = (phone: string) =>
-  phone.replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
+export const formatPhone = maskPhone;
 
 export const telLink = (phone: string) => `tel:+55${phone}`;
 export const whatsappLink = (phone: string) => `https://wa.me/55${phone}`;

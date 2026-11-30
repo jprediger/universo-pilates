@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { formatPhone, saveStudent, studentsKey, useStudent } from '@/lib/students';
+import { maskPhone, saveStudent, studentsKey, useStudent } from '@/lib/students';
 
 const emptyStudent: StudentInput = {
   name: '',
@@ -41,7 +41,7 @@ function StudentForm({ student }: { student?: Student }) {
     defaultValues: student
       ? {
           name: student.name,
-          phone: student.phone ? formatPhone(student.phone) : '',
+          phone: maskPhone(student.phone ?? ''),
           birthDate: student.birthDate ?? '',
           notes: student.notes,
           healthNotes: student.healthNotes,
@@ -77,8 +77,19 @@ function StudentForm({ student }: { student?: Student }) {
       onSubmit={form.handleSubmit((input) => save.mutate(input))}
     >
       <div className="flex flex-col gap-2">
-        <Label htmlFor="name">Nome</Label>
-        <Input id="name" autoComplete="off" {...invalid('name')} {...form.register('name')} />
+        <Label htmlFor="name" className="gap-1">
+          Nome
+          <span aria-hidden="true" className="text-destructive">
+            *
+          </span>
+        </Label>
+        <Input
+          id="name"
+          autoComplete="off"
+          aria-required="true"
+          {...invalid('name')}
+          {...form.register('name')}
+        />
         <FieldError id="name-error" message={errors.name?.message} />
       </div>
 
@@ -89,11 +100,17 @@ function StudentForm({ student }: { student?: Student }) {
         <Input
           id="phone"
           type="tel"
-          inputMode="tel"
-          autoComplete="off"
+          inputMode="numeric"
+          autoComplete="tel-national"
           placeholder="(51) 99999-9999"
           {...invalid('phone')}
-          {...form.register('phone')}
+          {...form.register('phone', {
+            // Runs after react-hook-form stored the raw value: replace it (and the input) with the mask.
+            onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
+              form.setValue('phone', maskPhone(event.target.value), {
+                shouldValidate: form.formState.isSubmitted,
+              }),
+          })}
         />
         <FieldError id="phone-error" message={errors.phone?.message} />
       </div>

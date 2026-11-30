@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ageOn, formatBirthDate, formatPhone, telLink, whatsappLink } from './students';
+import { ageOn, formatBirthDate, formatPhone, maskPhone, telLink, whatsappLink } from './students';
 
 describe('ageOn', () => {
   const today = new Date(2026, 10, 30);
@@ -33,5 +33,38 @@ describe('phone links', () => {
 describe('formatBirthDate', () => {
   it('shows the date as dd/mm/yyyy', () => {
     expect(formatBirthDate('1990-05-20')).toBe('20/05/1990');
+  });
+});
+
+describe('maskPhone', () => {
+  it('formats partial input progressively', () => {
+    expect(maskPhone('5')).toBe('(5');
+    expect(maskPhone('51')).toBe('(51');
+    expect(maskPhone('519')).toBe('(51) 9');
+    expect(maskPhone('519876')).toBe('(51) 9876');
+    expect(maskPhone('5198765')).toBe('(51) 9876-5');
+  });
+
+  it('formats landline and mobile numbers', () => {
+    expect(maskPhone('5198765432')).toBe('(51) 9876-5432');
+    expect(maskPhone('51998765432')).toBe('(51) 99876-5432');
+  });
+
+  it('drops a pasted +55 country code', () => {
+    expect(maskPhone('+55 51 99876-5432')).toBe('(51) 99876-5432');
+    expect(maskPhone('+55 (51) 3333-4444')).toBe('(51) 3333-4444');
+  });
+
+  it('keeps 55 as a DDD', () => {
+    expect(maskPhone('55998765432')).toBe('(55) 99876-5432');
+  });
+
+  it('ignores letters and digits past the limit', () => {
+    expect(maskPhone('51a9b98765432999')).toBe('(51) 99876-5432');
+  });
+
+  it('is empty without digits', () => {
+    expect(maskPhone('')).toBe('');
+    expect(maskPhone('abc')).toBe('');
   });
 });
