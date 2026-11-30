@@ -44,8 +44,9 @@ export const exercises = pgTable(
   'exercises',
   {
     id: id(),
-    // NULL marks the global, read-only seed.
-    studioId: uuid().references(() => studios.id),
+    studioId: uuid()
+      .notNull()
+      .references(() => studios.id),
     name: text().notNull(),
     description: text().notNull().default(''),
     photoKey: text(),

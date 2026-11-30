@@ -5,9 +5,9 @@ const studio = '0b6f6c1e-8a39-4f43-9f9e-4f7d0c3a1b2c';
 const file = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 
 describe('media keys', () => {
-  it('accepts photo and video keys in a studio or the seed scope', () => {
+  it('accepts photo and video keys in a studio scope', () => {
     expect(photoKeySchema.safeParse(`${studio}/${file}`).success).toBe(true);
-    expect(photoKeySchema.safeParse(`seed/${file}`).success).toBe(true);
+    expect(photoKeySchema.safeParse(`seed/${file}`).success).toBe(false);
     expect(videoKeySchema.safeParse(`${studio}/${file}.mp4`).success).toBe(true);
     expect(videoKeySchema.safeParse(`${studio}/${file}.webm`).success).toBe(true);
   });
@@ -31,7 +31,8 @@ describe('media keys', () => {
   });
 
   it('matches only the stored file names', () => {
-    expect(MEDIA_SCOPE_RE.test('seed')).toBe(true);
+    expect(MEDIA_SCOPE_RE.test('seed')).toBe(false);
+    expect(MEDIA_SCOPE_RE.test(studio)).toBe(true);
     expect(MEDIA_SCOPE_RE.test('..')).toBe(false);
     for (const name of [
       `${file}-thumb.webp`,

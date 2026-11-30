@@ -32,7 +32,7 @@ pnpm --filter api dev   # http://localhost:3000/api/health
 pnpm --filter web dev   # http://localhost:5173, proxies /api to the API
 ```
 
-The API applies pending migrations and upserts the exercise seed (`apps/api/src/seed.ts`) on start. After changing `apps/api/src/schema.ts`, generate a migration with `pnpm --filter api db:generate` and commit it.
+The API applies pending migrations and upserts the categories on start. `create-studio` copies the starter exercises (`apps/api/src/seed.ts`) into the new studio. After changing `apps/api/src/schema.ts`, generate a migration with `pnpm --filter api db:generate` and commit it.
 
 Before committing:
 

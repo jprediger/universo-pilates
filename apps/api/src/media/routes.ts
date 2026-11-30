@@ -166,8 +166,8 @@ export const mediaRoutes: FastifyPluginAsyncZod<MediaOptions> = async (app, { me
     },
     async (request, reply) => {
       const { scope, file } = request.params;
-      // Seed media is shared; anything else only by its own studio. Same 404 as a missing file.
-      if (scope !== 'seed' && scope !== request.studioId) {
+      // Only the owning studio; same 404 as a missing file.
+      if (scope !== request.studioId) {
         throw notFound();
       }
       // The regexes above leave no room for `..` or separators; @fastify/send serves Range requests.

@@ -15,7 +15,7 @@ An instructor:
 
 The instructor shows the workout on their own phone during class. Students have no access to the system.
 
-- The database ships with a global, read-only **seed** of ~20–30 classic Pilates exercises (mat and apparatus) with pt-BR descriptions, categories and placeholder images until real photos arrive. Seed exercises can't be edited or duplicated.
+- Exercises **always belong to a studio**. Each new studio starts with a copy of a **starter set** of ~20–30 classic Pilates exercises (mat and apparatus) with pt-BR descriptions, categories and placeholder images. They are only a starting point: the studio edits and archives them like any other exercise. Changing the starter set later never touches existing studios.
 - **Deletion:** exercises are **archived** (hidden from the library, still shown in existing workouts). Students (with their workouts) and workouts are **hard-deleted** (LGPD). The UI always asks for confirmation.
 - Categories (type/goal) live in a table seeded with `Stretching` and `Strength`; no UI to edit them yet. An exercise can have several categories. Exercise lists can be filtered by category.
 - No admin panel. Studios and instructors are created, and passwords reset, with a CLI script.
@@ -76,7 +76,7 @@ Logo SVGs will be supplied later by the owner. Until then, use `docs/brand/logo-
 - **Same origin:** the `web` container (nginx) serves the SPA and proxies `/api` to the API. No CORS.
 - **Tenant isolation:** every query for studio-owned data filters by the logged-in user's studio. Never trust a studio or instructor id sent by the client.
 - **Health data is sensitive (LGPD):** never log it, never include it in error messages or exports.
-- **Uploads:** check the file type by its content (magic bytes), not by the extension. Photos: jpeg/png/webp ≤ 5 MB, resized on the phone before upload (~1600px webp). Videos: mp4/webm ≤ 50 MB. Media is served only to logged-in users of the owning studio (seed media to any logged-in user).
+- **Uploads:** check the file type by its content (magic bytes), not by the extension. Photos: jpeg/png/webp ≤ 5 MB, resized on the phone before upload (~1600px webp). Videos: mp4/webm ≤ 50 MB. Media is served only to logged-in users of the owning studio.
 
 ## Rules
 

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { z } from 'zod';
-import { seedExerciseId, seedExercises } from './seed';
+import { seedExercises } from './seed';
 
 describe('seed', () => {
   it('has 20–30 uniquely named exercises, each with a description and a category', () => {
@@ -11,12 +10,5 @@ describe('seed', () => {
       expect(e.description.length).toBeGreaterThan(50);
       expect(e.categories.length).toBeGreaterThan(0);
     }
-  });
-
-  it('derives stable, valid UUIDs from the name', () => {
-    const id = seedExerciseId('Roll Up');
-    expect(seedExerciseId('Roll Up')).toBe(id);
-    expect(seedExerciseId('Saw')).not.toBe(id);
-    expect(z.uuid().safeParse(id).success).toBe(true);
   });
 });

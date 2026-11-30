@@ -91,7 +91,7 @@ export function ExerciseDetailPage() {
         </section>
       )}
 
-      {e.editable ? (
+      {!e.archived ? (
         <div className="mt-2 grid grid-cols-2 gap-3">
           <Button variant="outline" asChild>
             <Link to={`/exercicios/${e.id}/editar`}>
@@ -126,13 +126,7 @@ export function ExerciseDetailPage() {
             </AlertDialogContent>
           </AlertDialog>
         </div>
-      ) : (
-        !e.archived && (
-          <p className="text-sm text-muted-foreground">
-            Exercício da biblioteca padrão: não pode ser editado.
-          </p>
-        )
-      )}
+      ) : null}
     </article>
   );
 }

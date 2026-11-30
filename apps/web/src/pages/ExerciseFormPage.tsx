@@ -280,7 +280,7 @@ function EditExercise({ id }: { id: string }) {
   if (exercise.isPending) {
     return <div className="h-64 animate-pulse rounded-xl bg-muted" />;
   }
-  if (exercise.isError || !exercise.data.editable) {
+  if (exercise.isError || exercise.data.archived) {
     return (
       <p className="py-8 text-center text-muted-foreground">
         {exercise.error?.message ?? 'Este exercício não pode ser editado.'}

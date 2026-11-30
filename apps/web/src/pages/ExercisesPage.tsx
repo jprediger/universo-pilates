@@ -53,16 +53,20 @@ export function ExercisesPage() {
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">Exercícios</h1>
-        <Button asChild>
-          <Link to="/exercicios/novo">
-            <Plus aria-hidden />
-            Novo
-          </Link>
-        </Button>
-      </div>
+    // Bottom padding keeps the last row clear of the floating button.
+    <section className="flex flex-col gap-4 pb-20">
+      <h1 className="text-xl font-semibold">Exercícios</h1>
+
+      <Button
+        asChild
+        size="lg"
+        className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 h-12 rounded-2xl px-5 shadow-lg"
+      >
+        <Link to="/exercicios/novo">
+          <Plus aria-hidden className="size-5" />
+          Novo exercício
+        </Link>
+      </Button>
 
       <div className="relative">
         <Search

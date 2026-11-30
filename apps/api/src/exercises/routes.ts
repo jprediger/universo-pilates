@@ -7,7 +7,7 @@ import {
   exerciseListResponseSchema,
   exerciseSchema,
 } from '@universo/shared';
-import { and, asc, eq, ilike, inArray, isNull, or, type SQL } from 'drizzle-orm';
+import { and, asc, eq, ilike, inArray, isNull, type SQL } from 'drizzle-orm';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { Db } from '../db';
@@ -22,10 +22,6 @@ export interface ExerciseOptions {
 
 const idParams = z.object({ id: z.uuid() });
 
-/** Seed exercises plus the studio's own. */
-const visibleTo = (studioId: string) =>
-  or(isNull(exercises.studioId), eq(exercises.studioId, studioId)) as SQL;
-
 /** Escapes LIKE wildcards so a search for `50%` matches literally. */
 export const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
 
@@ -34,7 +30,7 @@ async function loadExercise(db: Db, id: string, studioId: string): Promise<Exerc
   const [row] = await db
     .select()
     .from(exercises)
-    .where(and(eq(exercises.id, id), visibleTo(studioId)));
+    .where(and(eq(exercises.id, id), eq(exercises.studioId, studioId)));
   if (!row) {
     throw notFound();
   }
@@ -52,7 +48,6 @@ async function loadExercise(db: Db, id: string, studioId: string): Promise<Exerc
     videoKey: row.videoKey,
     posterKey: row.posterKey,
     categories: cats,
-    editable: row.studioId !== null && row.archivedAt === null,
     archived: row.archivedAt !== null,
   };
 }
@@ -116,7 +111,7 @@ export const exerciseRoutes: FastifyPluginAsyncZod<ExerciseOptions> = async (
     async (request) => {
       const { q, category } = request.query;
       const filters: (SQL | undefined)[] = [
-        visibleTo(request.studioId),
+        eq(exercises.studioId, request.studioId),
         isNull(exercises.archivedAt),
       ];
       if (q) {
@@ -177,7 +172,7 @@ export const exerciseRoutes: FastifyPluginAsyncZod<ExerciseOptions> = async (
       const { id } = request.params;
       const { categoryIds, ...fields } = request.body;
       await checkReferences(db, mediaDir, request.studioId, request.body);
-      // Seed exercises (studio_id NULL), other studios' and archived ones never match: 404.
+      // Other studios' and archived exercises never match: 404.
       await db.transaction(async (tx) => {
         const [row] = await tx
           .update(exercises)

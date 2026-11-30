@@ -50,7 +50,7 @@ studios             id, name
 instructors         id, studio_id → studios, name, email (unique, stored lowercase), password_hash
 sessions            id (sha256 of the token), instructor_id → instructors (cascade), expires_at
 categories          id, slug ('stretching' | 'strength'), name (pt-BR label)
-exercises           id, studio_id → studios (NULL = global seed), name, description,
+exercises           id, studio_id → studios, name, description,
                     photo_key, video_key, poster_key (all nullable), archived_at, updated_at
 exercise_categories exercise_id → exercises (cascade), category_id → categories; PK (both)
 students            id, studio_id → studios, name, phone, birth_date, notes, health_notes, updated_at
@@ -60,7 +60,7 @@ workout_exercises   workout_id → workouts (cascade), position, exercise_id →
                     PK (workout_id, position)
 ```
 
-- `exercises.studio_id IS NULL` marks seed exercises: readable by everyone, never writable.
+- Every exercise belongs to a studio. `create-studio` copies the starter set (`apps/api/src/seed.ts`) into the new studio; the API start only upserts the categories.
 - Exercises are archived, never deleted (`restrict` on `workout_exercises` enforces it).
 - `health_notes` is sensitive: excluded from logs (Fastify serializers/redaction) and from list responses.
 
@@ -75,14 +75,14 @@ All routes under `/api`. JSON only, except uploads (multipart). Every route exce
 | POST | `/auth/logout` | |
 | GET | `/auth/me` | instructor + studio name |
 | GET | `/categories` | |
-| GET | `/exercises?q=&category=` | seed + studio, not archived |
+| GET | `/exercises?q=&category=` | studio's, not archived |
 | GET | `/exercises/:id` | |
 | POST | `/exercises` | |
-| PATCH | `/exercises/:id` | 404 for seed or other studio |
+| PATCH | `/exercises/:id` | 404 for other studio or archived |
 | POST | `/exercises/:id/archive` | |
 | POST | `/uploads/photo` | multipart `file` → `{ photoKey }` |
 | POST | `/uploads/video` | multipart `file` + `poster` → `{ videoKey, posterKey }` |
-| GET | `/media/:scope/:file` | `scope` = studio id or `seed`; must match session studio |
+| GET | `/media/:scope/:file` | `scope` = studio id; must match session studio |
 | GET | `/students?q=` | no `health_notes` |
 | GET/PATCH/DELETE | `/students/:id` | |
 | POST | `/students` | |
@@ -179,13 +179,13 @@ Follow-ups:
 
 - [x] Schema: `categories`, `exercises`, `exercise_categories`. Seed script (idempotent, runs after migrations) inserting the 2 categories and ~20–30 classic exercises (mat and apparatus: The Hundred, Roll Up, Single Leg Circle, Rolling Like a Ball, Swan, Saw, Spine Stretch, Mermaid, Footwork on the Reformer…), pt-BR descriptions, categories, no media (placeholder in the UI).
 - [x] Media storage (`/data/media`, the `media` volume):
-  - Layout: `/data/media/<studioId>/<uuid>-<variant>.<ext>`; seed media under `/data/media/seed/`.
+  - Layout: `/data/media/<studioId>/<uuid>-<variant>.<ext>`.
   - `POST /uploads/photo`: magic-byte check (jpeg/png/webp), ≤ 5 MB, `sharp` → `thumb` (320px) and `display` (1280px) webp, original discarded. Returns one key; variants derive from it.
   - `POST /uploads/video`: magic-byte check (mp4/webm), ≤ 50 MB, streamed to disk (never buffered in memory); poster image processed like a photo.
   - `GET /media/:scope/:file`: auth + scope check, Range support, `Cache-Control: private, max-age=31536000, immutable`.
   - Keys are validated with a strict regex before touching the filesystem (no path traversal).
   - `shortcut:` uploads not attached to an exercise stay on disk as orphans; add a cleanup job if disk usage matters.
-- [x] Exercise routes (see API table) with tenant checks; seed exercises are read-only.
+- [x] Exercise routes (see API table) with tenant checks. Starter exercises are copied into each new studio and fully editable (changed after review: there is no global read-only seed).
 - [x] Web:
   - `src/platform/media.ts`: pick/capture photo (file input with `accept` and `capture`), resize to ~1600px webp in a canvas before upload, capture a video's first frame as the poster.
   - Library: thumbnail grid (2 columns on phones), search box (debounced), category filter chips, infinite or simple list, lazy-loaded images with fixed aspect ratio (no layout shift), placeholder for missing photos.
@@ -196,7 +196,7 @@ Follow-ups:
 
 ### Acceptance
 
-- Seed exercises appear after a fresh `docker compose up`; filter by Alongamento/Força works.
+- A studio created with the CLI starts with the starter exercises; filter by Alongamento/Força works.
 - A photo taken on the phone uploads, and the list loads the small thumb (check the network tab).
 - A video plays with seeking (Range) and shows its poster before playing.
 - Another studio's instructor gets 404 for the exercise and its media.

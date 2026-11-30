@@ -9,6 +9,7 @@ import { hashPassword } from './auth/password';
 import { createDb, type Db, runMigrations } from './db';
 import { parseEnv } from './env';
 import { instructors, sessions, studios } from './schema';
+import { seedExercises, seedStudioExercises } from './seed';
 
 const usage = `Usage:
   cli create-studio <name>
@@ -84,8 +85,15 @@ async function run(db: Db, command: string | undefined, args: string[]) {
   switch (command) {
     case 'create-studio': {
       const name = parse(nameSchema, args.join(' '), 'studio name');
-      const [studio] = await db.insert(studios).values({ name }).returning();
-      print(`Created studio ${studio?.id} (${name})`);
+      const studio = await db.transaction(async (tx) => {
+        const [row] = await tx.insert(studios).values({ name }).returning();
+        if (!row) {
+          throw new CliError('Studio insert returned no row');
+        }
+        await seedStudioExercises(tx, row.id);
+        return row;
+      });
+      print(`Created studio ${studio.id} (${name}) with ${seedExercises.length} starter exercises`);
       return;
     }
     case 'create-instructor': {

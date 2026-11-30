@@ -1,5 +1,4 @@
-import { createHash } from 'node:crypto';
-import { inArray, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import type { Db } from './db';
 import { categories, exerciseCategories, exercises } from './schema';
 
@@ -11,7 +10,7 @@ const seedCategories = [
 type Slug = (typeof seedCategories)[number]['slug'];
 type SeedExercise = { name: string; categories: Slug[]; description: string };
 
-/** The global, read-only exercise library. Names stay in English, as Brazilian studios use them. */
+/** Starter library copied into every new studio, which then edits it freely. Names stay in English, as Brazilian studios use them. */
 export const seedExercises: SeedExercise[] = [
   {
     name: 'The Hundred',
@@ -177,50 +176,38 @@ export const seedExercises: SeedExercise[] = [
   },
 ];
 
-/**
- * Stable id per seed exercise name, so reseeding updates rows instead of duplicating them.
- * shortcut: renaming a seed exercise creates a new row and leaves the old one; archive the old id in a migration if that happens.
- */
-export function seedExerciseId(name: string): string {
-  const h = createHash('sha256').update(`seed-exercise:${name}`).digest('hex');
-  // Shaped as a version-8 (custom) RFC 9562 UUID.
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-8${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+
+/** Idempotent upsert of the global categories; returns their ids by slug. */
+async function upsertCategories(db: Db | Tx) {
+  const rows = await db
+    .insert(categories)
+    .values([...seedCategories])
+    .onConflictDoUpdate({ target: categories.slug, set: { name: sql`excluded.name` } })
+    .returning({ id: categories.id, slug: categories.slug });
+  return new Map(rows.map((c) => [c.slug, c.id]));
 }
 
-/** Idempotent: upserts the categories and seed exercises. Runs on every API start, after migrations. */
+/** Runs on every API start, after migrations. Exercises are never touched here: they belong to studios. */
 export async function seedDatabase(db: Db) {
-  await db.transaction(async (tx) => {
-    const cats = await tx
-      .insert(categories)
-      .values([...seedCategories])
-      .onConflictDoUpdate({ target: categories.slug, set: { name: sql`excluded.name` } })
-      .returning({ id: categories.id, slug: categories.slug });
-    const categoryId = new Map(cats.map((c) => [c.slug, c.id]));
+  await upsertCategories(db);
+}
 
-    const rows = seedExercises.map((e) => ({
-      id: seedExerciseId(e.name),
-      studioId: null,
-      name: e.name,
-      description: e.description,
-    }));
-    await tx
-      .insert(exercises)
-      .values(rows)
-      .onConflictDoUpdate({
-        target: exercises.id,
-        set: { name: sql`excluded.name`, description: sql`excluded.description` },
-      });
-
-    const ids = rows.map((r) => r.id);
-    await tx.delete(exerciseCategories).where(inArray(exerciseCategories.exerciseId, ids));
-    await tx.insert(exerciseCategories).values(
-      seedExercises.flatMap((e) =>
-        e.categories.map((slug) => ({
-          exerciseId: seedExerciseId(e.name),
-          // Every slug used above is in seedCategories, which were just upserted.
-          categoryId: categoryId.get(slug) as string,
-        })),
-      ),
-    );
-  });
+/** Copies the starter exercises into a new studio. Call inside the transaction that creates it. */
+export async function seedStudioExercises(tx: Tx, studioId: string) {
+  const categoryId = await upsertCategories(tx);
+  const rows = await tx
+    .insert(exercises)
+    .values(seedExercises.map((e) => ({ studioId, name: e.name, description: e.description })))
+    .returning({ id: exercises.id });
+  await tx.insert(exerciseCategories).values(
+    seedExercises.flatMap((e, i) =>
+      e.categories.map((slug) => ({
+        // `returning` keeps the insert order, so row i is seedExercises[i].
+        exerciseId: rows[i]?.id as string,
+        // Every slug used above is in seedCategories, which were just upserted.
+        categoryId: categoryId.get(slug) as string,
+      })),
+    ),
+  );
 }

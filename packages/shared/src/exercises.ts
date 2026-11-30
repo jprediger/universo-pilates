@@ -47,8 +47,6 @@ export const exerciseSchema = z.object({
   videoKey: z.string().nullable(),
   posterKey: z.string().nullable(),
   categories: z.array(categorySchema),
-  /** False for seed exercises: they can't be edited or archived. */
-  editable: z.boolean(),
   archived: z.boolean(),
 });
 export type Exercise = z.infer<typeof exerciseSchema>;
