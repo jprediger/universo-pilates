@@ -19,7 +19,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { localIsoDate, type WorkoutData, workoutInputSchema } from '@universo/shared';
-import { GripVertical, Plus, X } from 'lucide-react';
+import { Check, GripVertical, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -46,7 +46,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useExercises } from '@/lib/exercises';
 import { useStudent } from '@/lib/students';
-import { useDebounced } from '@/lib/utils';
+import { cn, useDebounced } from '@/lib/utils';
 import {
   type BuilderItem,
   type BuilderState,
@@ -123,7 +123,15 @@ function SortableExercise({
 }
 
 /** "Adicionar exercício": the library (active exercises only) in a bottom sheet. */
-function ExercisePicker({ onPick }: { onPick: (item: BuilderItem) => void }) {
+function ExercisePicker({
+  addedIds,
+  onPick,
+  onUnpick,
+}: {
+  addedIds: ReadonlySet<string>;
+  onPick: (item: BuilderItem) => void;
+  onUnpick: (exerciseId: string) => void;
+}) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const exercises = useExercises(useDebounced(search.trim()), category);
@@ -138,7 +146,9 @@ function ExercisePicker({ onPick }: { onPick: (item: BuilderItem) => void }) {
       <SheetContent side="bottom" className="h-[90dvh] gap-0 rounded-t-2xl">
         <SheetHeader>
           <SheetTitle>Adicionar exercício</SheetTitle>
-          <SheetDescription>Toque para adicionar ao fim do treino.</SheetDescription>
+          <SheetDescription>
+            Toque para adicionar ao fim do treino ou remover dele.
+          </SheetDescription>
         </SheetHeader>
         <div className="flex flex-col gap-4 overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <ExerciseFilters
@@ -148,25 +158,43 @@ function ExercisePicker({ onPick }: { onPick: (item: BuilderItem) => void }) {
             onCategoryChange={setCategory}
           />
           <ExerciseGrid exercises={exercises}>
-            {(exercise) => (
-              <button
-                type="button"
-                className={exerciseCardClass}
-                onClick={() => {
-                  onPick(
-                    toBuilderItem({
-                      exerciseId: exercise.id,
-                      name: exercise.name,
-                      photoKey: exercise.photoKey,
-                      archived: false,
-                    }),
-                  );
-                  toast.success(`${exercise.name} adicionado.`, { duration: 1500 });
-                }}
-              >
-                <ExerciseCardContent exercise={exercise} />
-              </button>
-            )}
+            {(exercise) => {
+              const added = addedIds.has(exercise.id);
+              return (
+                <button
+                  type="button"
+                  className={cn(
+                    exerciseCardClass,
+                    'relative',
+                    added && 'border-primary ring-1 ring-primary hover:border-primary',
+                  )}
+                  aria-pressed={added}
+                  onClick={() => {
+                    if (added) {
+                      onUnpick(exercise.id);
+                      toast.success(`${exercise.name} removido.`, { duration: 1500 });
+                      return;
+                    }
+                    onPick(
+                      toBuilderItem({
+                        exerciseId: exercise.id,
+                        name: exercise.name,
+                        photoKey: exercise.photoKey,
+                        archived: false,
+                      }),
+                    );
+                    toast.success(`${exercise.name} adicionado.`, { duration: 1500 });
+                  }}
+                >
+                  <ExerciseCardContent exercise={exercise} />
+                  {added && (
+                    <span className="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-card">
+                      <Check aria-hidden className="size-4" strokeWidth={3} />
+                    </span>
+                  )}
+                </button>
+              );
+            }}
           </ExerciseGrid>
         </div>
       </SheetContent>
@@ -306,10 +334,14 @@ function WorkoutBuilder({
           </DndContext>
         )}
         <ExercisePicker
+          addedIds={new Set(items.map((i) => i.exerciseId))}
           onPick={(item) => {
             setItems((current) => [...current, item]);
             setError(undefined);
           }}
+          onUnpick={(exerciseId) =>
+            setItems((current) => current.filter((i) => i.exerciseId !== exerciseId))
+          }
         />
         {error && (
           <p role="alert" className="text-sm text-destructive">
