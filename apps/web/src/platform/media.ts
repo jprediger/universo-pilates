@@ -66,12 +66,20 @@ export async function resizePhoto(file: Blob): Promise<Blob> {
   }
 }
 
-function waitFor(video: HTMLVideoElement, event: string): Promise<void> {
+/** Rejects instead of hanging when the browser never fires `event` (e.g. a codec it can't decode). */
+function waitFor(video: HTMLVideoElement, event: string, timeoutMs = 15_000): Promise<void> {
   return new Promise((resolve, reject) => {
-    video.addEventListener(event, () => resolve(), { once: true });
-    video.addEventListener('error', () => reject(new Error('Não foi possível ler o vídeo.')), {
-      once: true,
-    });
+    const fail = () => reject(new Error('Não foi possível ler o vídeo.'));
+    const timer = setTimeout(fail, timeoutMs);
+    video.addEventListener(
+      event,
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+    video.addEventListener('error', fail, { once: true });
   });
 }
 
@@ -83,7 +91,9 @@ export async function capturePoster(file: Blob): Promise<Blob> {
     video.muted = true;
     video.playsInline = true;
     video.preload = 'auto';
-    const loaded = waitFor(video, 'loadeddata');
+    // iOS Safari ignores preload on a detached <video> and never fires `loadeddata`; metadata is
+    // enough, since the seek below decodes the frame.
+    const loaded = waitFor(video, 'loadedmetadata');
     video.src = url;
     await loaded;
     const seeked = waitFor(video, 'seeked');
