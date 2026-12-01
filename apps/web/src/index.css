@@ -166,6 +166,20 @@
     animation: none;
   }
 
+  /*
+   * Thumbnail (square) <-> detail photo (4:3): crop both snapshots like the <img> does instead of
+   * stretching them, so the crossfade blends matching images, and keep the rounded corners.
+   */
+  ::view-transition-group(exercise-photo) {
+    overflow: clip;
+    border-radius: var(--radius-xl);
+  }
+  ::view-transition-old(exercise-photo),
+  ::view-transition-new(exercise-photo) {
+    height: 100%;
+    object-fit: cover;
+  }
+
   @keyframes vt-push-in {
     from {
       translate: 100% 0;
