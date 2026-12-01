@@ -121,7 +121,10 @@ function ExerciseForm({ exercise }: { exercise?: Exercise }) {
       return;
     }
     await runUpload('Enviando vídeo', async (onProgress) => {
-      const keys = await uploadVideo(file, await capturePoster(file), onProgress);
+      // iOS backs a picked video with a temp file that can vanish once the detached <input> is
+      // collected, stalling the upload at 0%; an in-memory copy stays readable.
+      const video = new Blob([await file.arrayBuffer()], { type: file.type });
+      const keys = await uploadVideo(video, await capturePoster(video), onProgress);
       form.setValue('videoKey', keys.videoKey, { shouldDirty: true });
       form.setValue('posterKey', keys.posterKey, { shouldDirty: true });
     });
