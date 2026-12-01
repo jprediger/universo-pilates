@@ -182,7 +182,7 @@ Follow-ups:
 - [x] Media storage (`/data/media`, the `media` volume):
   - Layout: `/data/media/<studioId>/<uuid>-<variant>.<ext>`.
   - `POST /uploads/photo`: magic-byte check (jpeg/png/webp), ≤ 5 MB, `sharp` → `thumb` (320px) and `display` (1280px) webp, original discarded. Returns one key; variants derive from it.
-  - `POST /uploads/video`: magic-byte check (mp4/webm), ≤ 50 MB, streamed to disk (never buffered in memory); poster image processed like a photo.
+  - `POST /uploads/video`: magic-byte check (mp4/webm/QuickTime, QuickTime stored as `.mp4`), ≤ 50 MB, streamed to disk (never buffered in memory); poster image processed like a photo.
   - `GET /media/:scope/:file`: auth + scope check, Range support, `Cache-Control: private, max-age=31536000, immutable`.
   - Keys are validated with a strict regex before touching the filesystem (no path traversal).
   - `shortcut:` uploads not attached to an exercise stay on disk as orphans; add a cleanup job if disk usage matters.
@@ -208,7 +208,7 @@ Done, not yet committed. Verified in Chrome at 360px (mobile emulation, light an
 
 Notes:
 
-- iPhones record `.mov` (QuickTime) by default, which the `mp4/webm` rule rejects with a pt-BR message. Decide whether to accept QuickTime or rely on the phone exporting MP4.
+- iPhones record `.mov` (QuickTime) by default: accepted and stored as `.mp4` (same container). HEVC videos may not play on non-Apple devices; "Most Compatible" in the iPhone camera settings records H.264.
 - Photo is optional on an exercise (CLAUDE.md lists only the video as optional); confirm with the owner.
 
 ---

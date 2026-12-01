@@ -18,7 +18,7 @@ const rules = {
   video: {
     mimes: VIDEO_MIME_TYPES as readonly string[],
     maxBytes: MAX_VIDEO_BYTES,
-    badType: 'Envie um vídeo MP4 ou WebM.',
+    badType: 'Envie um vídeo MP4, MOV ou WebM.',
     tooLarge: 'O vídeo deve ter no máximo 50 MB.',
   },
 } as const;
@@ -39,6 +39,9 @@ export function checkUpload(
   }
   if (bytes === 0 || !detectedMime || !rule.mimes.includes(detectedMime)) {
     throw new AppError(415, 'UNSUPPORTED_FILE', rule.badType);
+  }
+  if (detectedMime === 'video/quicktime') {
+    return 'mp4';
   }
   // 'video/mp4' → 'mp4', 'image/webp' → 'webp'
   return detectedMime.slice(detectedMime.indexOf('/') + 1);

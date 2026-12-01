@@ -117,7 +117,7 @@ function ExerciseForm({ exercise }: { exercise?: Exercise }) {
       return;
     }
     if (file.type && !(VIDEO_MIME_TYPES as readonly string[]).includes(file.type)) {
-      toast.error('Envie um vídeo MP4 ou WebM.');
+      toast.error('Envie um vídeo MP4, MOV ou WebM.');
       return;
     }
     await runUpload('Enviando vídeo', async (onProgress) => {

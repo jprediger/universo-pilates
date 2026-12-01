@@ -76,7 +76,7 @@ Logo SVGs will be supplied later by the owner. Until then, use `docs/brand/logo-
 - **Same origin:** the `web` container (nginx) serves the SPA and proxies `/api` to the API. No CORS.
 - **Tenant isolation:** every query for studio-owned data filters by the logged-in user's studio. Never trust a studio or instructor id sent by the client.
 - **Health data is sensitive (LGPD):** never log it, never include it in error messages or exports.
-- **Uploads:** check the file type by its content (magic bytes), not by the extension. Photos: jpeg/png/webp ≤ 5 MB, resized on the phone before upload (~1600px webp). Videos: mp4/webm ≤ 50 MB. Media is served only to logged-in users of the owning studio.
+- **Uploads:** check the file type by its content (magic bytes), not by the extension. Photos: jpeg/png/webp ≤ 5 MB, resized on the phone before upload (~1600px webp). Videos: mp4/webm, or QuickTime from iPhones (stored as `.mp4`), ≤ 50 MB. Media is served only to logged-in users of the owning studio.
 
 ## Rules
 

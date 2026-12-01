@@ -9,6 +9,7 @@ describe('checkUpload', () => {
     ['photo', 'image/webp', 'webp'],
     ['video', 'video/mp4', 'mp4'],
     ['video', 'video/webm', 'webm'],
+    ['video', 'video/quicktime', 'mp4'],
   ] as const)('accepts %s %s', (kind, mime, ext) => {
     expect(checkUpload(kind, mime, 1000)).toBe(ext);
   });
@@ -17,7 +18,6 @@ describe('checkUpload', () => {
     ['photo', undefined],
     ['photo', 'image/gif'],
     ['photo', 'video/mp4'],
-    ['video', 'video/quicktime'],
     ['video', 'image/png'],
   ] as const)('rejects %s detected as %s', (kind, mime) => {
     expect(() => checkUpload(kind, mime, 1000)).toThrow(
