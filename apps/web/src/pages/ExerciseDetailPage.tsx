@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Archive, Pencil } from 'lucide-react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useViewTransitionState } from 'react-router';
 import { toast } from 'sonner';
 import { ExerciseImage, ExerciseVideo } from '@/components/ExerciseMedia';
 import { PageHeader } from '@/components/PageHeader';
@@ -18,18 +18,26 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { archiveExercise, exercisesKey, useExercise } from '@/lib/exercises';
+import { cn } from '@/lib/utils';
+import { tick } from '@/platform/haptics';
 
 export function ExerciseDetailPage() {
   const { id = '' } = useParams();
   const exercise = useExercise(id);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  // Coming from (or going back to) the library grid: the tapped thumbnail morphs into the photo.
+  const morphing = useViewTransitionState('/exercicios');
+  const photoClass = cn(
+    'aspect-[4/3] w-full rounded-xl',
+    morphing && '[view-transition-name:exercise-photo]',
+  );
   const archive = useMutation({
     mutationFn: () => archiveExercise(id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: exercisesKey });
       toast.success('Exercício arquivado.');
-      navigate('/exercicios', { replace: true });
+      navigate('/exercicios', { replace: true, viewTransition: true });
     },
     onError: (error) => toast.error(error.message),
   });
@@ -38,7 +46,7 @@ export function ExerciseDetailPage() {
     return (
       <div className="flex flex-col gap-4">
         <PageHeader fallback="/exercicios" />
-        <div className="aspect-[4/3] animate-pulse rounded-xl bg-muted" />
+        <div className={cn(photoClass, 'animate-pulse bg-muted')} />
       </div>
     );
   }
@@ -56,11 +64,7 @@ export function ExerciseDetailPage() {
     <article className="flex flex-col gap-4">
       <PageHeader title={e.name} fallback="/exercicios" />
 
-      <ExerciseImage
-        photoKey={e.photoKey}
-        variant="display"
-        className="aspect-[4/3] w-full rounded-xl"
-      />
+      <ExerciseImage photoKey={e.photoKey} variant="display" className={photoClass} />
 
       {(e.categories.length > 0 || e.archived) && (
         <ul className="flex flex-wrap gap-2">
@@ -92,7 +96,7 @@ export function ExerciseDetailPage() {
       {!e.archived ? (
         <div className="mt-2 grid grid-cols-2 gap-3">
           <Button variant="outline" asChild>
-            <Link to={`/exercicios/${e.id}/editar`}>
+            <Link viewTransition to={`/exercicios/${e.id}/editar`}>
               <Pencil aria-hidden />
               Editar
             </Link>
@@ -116,7 +120,10 @@ export function ExerciseDetailPage() {
                 <AlertDialogAction
                   variant="destructive"
                   disabled={archive.isPending}
-                  onClick={() => archive.mutate()}
+                  onClick={() => {
+                    tick();
+                    archive.mutate();
+                  }}
                 >
                   Arquivar
                 </AlertDialogAction>

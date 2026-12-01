@@ -60,7 +60,7 @@ function StudentForm({ student }: { student?: Student }) {
       if (student && location.key !== 'default') {
         navigate(-1);
       } else {
-        navigate(`/alunos/${saved.id}`, { replace: true });
+        navigate(`/alunos/${saved.id}`, { replace: true, viewTransition: true });
       }
     },
     onError: (error) => toast.error(error.message),

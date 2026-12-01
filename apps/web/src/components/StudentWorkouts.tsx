@@ -1,30 +1,41 @@
 import { localIsoDate, type WorkoutSummary } from '@universo/shared';
 import { CalendarDays, Play, Plus } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { QueryError } from '@/components/QueryError';
 import { Button } from '@/components/ui/button';
+import { cn, entranceClass, entranceDelay } from '@/lib/utils';
 import { cardDateLabel, relativeDayLabel, useStudentWorkouts } from '@/lib/workouts';
 
 function WorkoutCard({
   workout,
   current,
   today,
+  enterAt,
 }: {
   workout: WorkoutSummary;
   current: boolean;
   today: string;
+  /** Position in the entrance cascade; undefined when shown from cache. */
+  enterAt: number | undefined;
 }) {
   const more = workout.exerciseCount - workout.exerciseNames.length;
   const dayMonth = `${workout.date.slice(8, 10)}/${workout.date.slice(5, 7)}`;
   return (
     <li
-      className={`flex flex-col gap-3 rounded-xl border bg-card p-3 ${current ? 'border-ring' : ''}`}
+      className={cn(
+        'flex flex-col gap-3 rounded-xl border bg-card p-3',
+        current && 'border-ring',
+        enterAt !== undefined && entranceClass,
+      )}
+      style={enterAt === undefined ? undefined : entranceDelay(enterAt)}
     >
       <div className="flex items-center gap-2">
         {/* Sibling of the play button, not its parent: links can't nest. */}
         <Link
+          viewTransition
           to={`/treinos/${workout.id}`}
-          className="-m-1 flex min-h-11 min-w-0 flex-1 flex-col gap-1 rounded-lg p-1 transition-colors outline-none hover:bg-accent focus-visible:bg-accent"
+          className="-m-1 flex min-h-11 min-w-0 flex-1 flex-col gap-1 rounded-lg p-1 transition-colors outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent"
         >
           <span className="flex items-center gap-2">
             <CalendarDays aria-hidden className="size-4 shrink-0 text-muted-foreground" />
@@ -43,7 +54,11 @@ function WorkoutCard({
         </Link>
         {!current && (
           <Button variant="outline" size="icon" className="shrink-0" asChild>
-            <Link to={`/aula/${workout.id}`} aria-label={`Iniciar aula de ${dayMonth}`}>
+            <Link
+              viewTransition
+              to={`/aula/${workout.id}`}
+              aria-label={`Iniciar aula de ${dayMonth}`}
+            >
               <Play aria-hidden className="size-5" />
             </Link>
           </Button>
@@ -51,7 +66,7 @@ function WorkoutCard({
       </div>
       {current && (
         <Button size="lg" asChild>
-          <Link to={`/aula/${workout.id}`}>
+          <Link viewTransition to={`/aula/${workout.id}`}>
             <Play aria-hidden className="size-5" />
             Iniciar aula
           </Link>
@@ -64,10 +79,12 @@ function WorkoutCard({
 /** "Treinos" tab of the student detail: "Novo treino" and every workout, latest class first. */
 export function StudentWorkouts({ studentId }: { studentId: string }) {
   const workouts = useStudentWorkouts(studentId);
+  // Cards rise in only when they replace the skeleton, not when shown from cache.
+  const [animateIn] = useState(workouts.isPending);
 
   const newWorkout = (
     <Button asChild variant="outline" className="w-full">
-      <Link to={`/alunos/${studentId}/treinos/novo`}>
+      <Link viewTransition to={`/alunos/${studentId}/treinos/novo`}>
         <Plus aria-hidden className="size-5" />
         Novo treino
       </Link>
@@ -96,7 +113,13 @@ export function StudentWorkouts({ studentId }: { studentId: string }) {
       {newWorkout}
       <ul className="flex flex-col gap-3">
         {workouts.data.map((w, index) => (
-          <WorkoutCard key={w.id} workout={w} current={index === 0} today={today} />
+          <WorkoutCard
+            key={w.id}
+            workout={w}
+            current={index === 0}
+            today={today}
+            enterAt={animateIn ? index : undefined}
+          />
         ))}
       </ul>
     </div>

@@ -76,7 +76,7 @@ function ExerciseForm({ exercise }: { exercise?: Exercise }) {
       if (exercise && location.key !== 'default') {
         navigate(-1);
       } else {
-        navigate(`/exercicios/${saved.id}`, { replace: true });
+        navigate(`/exercicios/${saved.id}`, { replace: true, viewTransition: true });
       }
     },
     onError: (error) => toast.error(error.message),

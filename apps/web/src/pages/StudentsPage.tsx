@@ -5,7 +5,7 @@ import { QueryError } from '@/components/QueryError';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatPhone, useStudents } from '@/lib/students';
-import { useDebounced } from '@/lib/utils';
+import { entranceClass, entranceDelay, useDebounced } from '@/lib/utils';
 
 export function StudentsPage() {
   // The search lives in the URL, so coming back from a student keeps it.
@@ -13,6 +13,8 @@ export function StudentsPage() {
   const q = params.get('q') ?? '';
   const [search, setSearch] = useState(q);
   const students = useStudents(q);
+  // Rows rise in only when they replace the skeleton, not when shown from cache.
+  const [animateIn] = useState(students.isPending);
   const debounced = useDebounced(search.trim());
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export function StudentsPage() {
         size="lg"
         className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 h-12 rounded-2xl px-5 shadow-lg"
       >
-        <Link to="/alunos/novo">
+        <Link viewTransition to="/alunos/novo">
           <Plus aria-hidden className="size-5" />
           Novo aluno
         </Link>
@@ -63,11 +65,16 @@ export function StudentsPage() {
                 // biome-ignore lint/suspicious/noArrayIndexKey: static loading placeholders
                 <li key={i} className="h-16 animate-pulse bg-muted" />
               ))
-            : students.data.map((student) => (
-                <li key={student.id}>
+            : students.data.map((student, index) => (
+                <li
+                  key={student.id}
+                  className={animateIn ? entranceClass : undefined}
+                  style={animateIn ? entranceDelay(index) : undefined}
+                >
                   <Link
+                    viewTransition
                     to={`/alunos/${student.id}`}
-                    className="flex min-h-16 items-center gap-3 px-4 py-2 transition-colors outline-none hover:bg-accent focus-visible:bg-accent"
+                    className="flex min-h-16 items-center gap-3 px-4 py-2 transition-colors outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent"
                   >
                     <div className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate font-medium">{student.name}</span>

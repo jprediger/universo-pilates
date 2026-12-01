@@ -33,7 +33,11 @@ export function PageHeader({
         size="icon"
         className="-ml-3"
         aria-label="Voltar"
-        onClick={() => (location.key === 'default' ? navigate(fallback) : navigate(-1))}
+        onClick={() =>
+          location.key === 'default'
+            ? navigate(fallback, { replace: true, viewTransition: true })
+            : navigate(-1)
+        }
       >
         <ArrowLeft aria-hidden className="size-6" />
       </Button>

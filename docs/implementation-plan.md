@@ -1,6 +1,6 @@
 # Implementation plan
 
-Initial build of Universo Pilates, split into 7 deliverables. Read `CLAUDE.md` first: it holds the product rules and constraints this plan implements.
+Initial build of Universo Pilates, split into 8 deliverables. Read `CLAUDE.md` first: it holds the product rules and constraints this plan implements.
 
 Every deliverable:
 
@@ -336,6 +336,56 @@ Notes:
 - Routes other than login and the students list are lazy-loaded (React Router `lazy`). The first load is about 195 kB gzip of JS (React, router, Query, Zod), down from 232 kB; dnd-kit is only in the workout builder chunk and Embla only in class mode.
 - Contrast: inactive tabs used `text-foreground/60` (3.8:1 in light) and now use `text-muted-foreground`; light `--muted-foreground` darkened to pass on `--accent` too; input borders darkened to 3:1 in both themes, light `--ring` set to the primary green, and the default focus outline is now the full ring color instead of 50%.
 - Query errors show the message plus "Tentar novamente" everywhere (`components/QueryError.tsx`).
+
+---
+
+## Deliverable 8: Motion
+
+**Goal:** the app feels native: pages push and pop like iOS/Android, touches give feedback, class mode feels like Stories. Short (150–300 ms), never in the way during class.
+
+### Approach
+
+- **No animation library.** Same-document View Transitions API through React Router (`viewTransition` on `Link`/`navigate`, `useViewTransitionState`), CSS, `tw-animate-css` (already installed) and Embla (already drives class mode). Unsupported browsers navigate instantly, as today.
+- One easing for movement, iOS-like: `cubic-bezier(0.32, 0.72, 0, 1)`. Defined once in `index.css`.
+- `prefers-reduced-motion: reduce` turns all of it off (one global rule for view-transition pseudo-elements and `animate-*`).
+
+### Tasks
+
+- [x] **Push/pop between pages** (iOS Settings, WhatsApp). Deeper page slides in from the right while the old one shifts ~30% left and dims; back does the reverse (React Router replays the transition in reverse on POP, including the browser/Android back gesture).
+  - `viewTransition` on every forward `Link` and `navigate()` (lists → detail, detail → edit, save → detail, workout card → workout).
+  - Direction from a pure `navDirection` in `src/lib/navMotion.ts` (unit-tested): to/from class mode → cover; a bottom-tab tap → fade; other PUSH → forward; POP and REPLACE (save, delete, back from a deep link) → back; same page (query-string tabs) → tab. Set as `data-nav` on `<html>` from a `router.subscribe` registered before the RouterProvider mounts, so it lands before the transition starts; read by the `::view-transition-*` CSS.
+  - Top bar and bottom nav get their own `view-transition-name`, so they stay put while the content slides (the title crossfades).
+- [x] **Tab switch** (Alunos ↔ Exercícios): plain crossfade, ~150 ms, no slide (Instagram, iOS).
+- [x] **Class mode enters as a full-screen cover:** slides up on open, down on exit (iOS modal).
+- [x] **Shared element** (Google Photos, App Store): the tapped exercise thumbnail in the library grows into the detail photo. The name is set only on the tapped card via `useViewTransitionState`, so repeated exercises (e.g. in a workout) never share a name.
+- [x] **Student detail tabs** (Dados / Observações / Treinos): the active indicator slides between tabs and the content crossfades, by passing `viewTransition` to the existing `setParams` call and naming the indicator.
+- [x] **Class mode, Stories style:**
+  - Segmented progress bar at the top (one segment per exercise, filled up to the current one, animated fill); keep `3 / 8` as the `aria-live` text.
+  - Short haptic tick when the slide changes.
+  - Slides fade/scale slightly as they leave (Embla `scroll` event, opacity tween), so the swipe feels physical.
+- [x] **Press feedback:** `active:scale-[0.97]` on `Button` (shadcn base class) and exercise cards; full-width list rows highlight (`active:bg-accent`) instead, as iOS lists do.
+- [x] **List entrance:** rows/cards fade and rise in a short cascade (`animate-in fade-in slide-in-from-bottom-2`, 30 ms steps, capped at ~10 items) only when the list replaces a skeleton, not on every revisit from cache.
+- [x] **Haptics module:** `src/platform/haptics.ts` (`navigator.vibrate`, no-op where unsupported, e.g. iOS Safari; Capacitor Haptics later). Used on: class mode slide change, workout builder drop, confirming a delete or an archive.
+- [x] Unit tests: `navDirection`, haptics no-op when unsupported.
+
+### Acceptance
+
+- On a real phone (Android Chrome and iOS Safari 18+): push, pop (button and back gesture), tab fade, class mode cover and the exercise photo morph all run smoothly at 60 fps in both themes.
+- With reduced motion enabled, navigation is instant and nothing animates.
+- No animation delays a tap: the next screen is interactive as soon as the transition ends (≤ 300 ms).
+
+### Status
+
+Implemented. Not yet verified on a real phone (smoothness, iOS back swipe, haptics on Android).
+
+Notes:
+
+- React Router 8 deprecates its `viewTransition` option in favor of React's `<ViewTransition>`, but React skips view transitions for `popstate`, so the back button (`navigate(-1)`) and the Android back gesture would not animate. The router's option still works and replays transitions on back, so it stays until React covers that.
+- iOS Safari animates its own edge back swipe; `popstate.hasUAVisualTransition` turns ours off then, so it never plays twice.
+- The thumbnail-to-photo morph is only full when the exercise detail is already cached; on a first visit the thumbnail morphs into the loading placeholder.
+- `navigator.vibrate` does nothing on iOS Safari; Capacitor Haptics will cover it.
+- POP always slides back, even right after a tab switch (Android back from `/alunos/1` to `/exercicios` slides instead of fading).
+- The page-header back button, when the page was opened directly (no history), now replaces the entry with the fallback instead of pushing it.
 
 ---
 

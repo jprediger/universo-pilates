@@ -29,6 +29,7 @@ import {
   useStudent,
   whatsappLink,
 } from '@/lib/students';
+import { tick } from '@/platform/haptics';
 
 const TABS = ['dados', 'observacoes', 'treinos'] as const;
 
@@ -54,7 +55,7 @@ function DeleteStudent({ student }: { student: Student }) {
   const remove = useMutation({
     mutationFn: () => deleteStudent(student.id),
     onSuccess: async () => {
-      navigate('/alunos', { replace: true });
+      navigate('/alunos', { replace: true, viewTransition: true });
       queryClient.removeQueries({ queryKey: [...studentsKey, 'detail', student.id] });
       await queryClient.invalidateQueries({ queryKey: studentsKey });
       toast.success('Aluno excluído.');
@@ -83,7 +84,10 @@ function DeleteStudent({ student }: { student: Student }) {
           <AlertDialogAction
             variant="destructive"
             disabled={remove.isPending}
-            onClick={() => remove.mutate()}
+            onClick={() => {
+              tick();
+              remove.mutate();
+            }}
           >
             Excluir
           </AlertDialogAction>
@@ -125,7 +129,7 @@ export function StudentDetailPage() {
         fallback="/alunos"
         action={
           <Button variant="ghost" size="icon" className="-mr-3" asChild>
-            <Link to={`/alunos/${s.id}/editar`} aria-label="Editar aluno">
+            <Link viewTransition to={`/alunos/${s.id}/editar`} aria-label="Editar aluno">
               <Pencil aria-hidden className="size-5" />
             </Link>
           </Button>
@@ -135,7 +139,10 @@ export function StudentDetailPage() {
       <Tabs
         value={tab}
         onValueChange={(value) =>
-          setParams(value === 'dados' ? {} : { aba: value }, { replace: true })
+          setParams(value === 'dados' ? {} : { aba: value }, {
+            replace: true,
+            viewTransition: true,
+          })
         }
       >
         <TabsList className="w-full">

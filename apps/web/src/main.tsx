@@ -4,12 +4,14 @@ import './index.css';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
 import { toast } from 'sonner';
 import { AppShell } from './AppShell';
 import { QueryError } from './components/QueryError';
 import { Toaster } from './components/ui/sonner';
 import { ApiRequestError } from './lib/api';
+import { trackNavDirection } from './lib/navMotion';
 import { LoginPage } from './pages/LoginPage';
 import { StudentsPage } from './pages/StudentsPage';
 import { registerServiceWorker } from './platform/pwa';
@@ -122,6 +124,8 @@ const router = createBrowserRouter([
     ],
   },
 ]);
+
+trackNavDirection(router);
 
 const root = document.getElementById('root');
 if (!root) {

@@ -1,11 +1,13 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { ExerciseSummary } from '@universo/shared';
 import { Search } from 'lucide-react';
+import { useState } from 'react';
 import { ExerciseImage } from '@/components/ExerciseMedia';
 import { QueryError } from '@/components/QueryError';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useCategories } from '@/lib/exercises';
+import { entranceClass, entranceDelay } from '@/lib/utils';
 
 const ALL = 'all';
 
@@ -63,7 +65,7 @@ export function ExerciseFilters({
 }
 
 export const exerciseCardClass =
-  'flex h-full w-full flex-col overflow-hidden rounded-xl border bg-card text-left transition-colors outline-none hover:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
+  'flex h-full w-full flex-col overflow-hidden rounded-xl border bg-card text-left transition-[color,border-color,scale] outline-none hover:border-ring active:scale-[0.97] focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
 /** Thumbnail and name; wrap it in a link or button with `exerciseCardClass`. */
 export function ExerciseCardContent({ exercise }: { exercise: ExerciseSummary }) {
@@ -89,6 +91,8 @@ export function ExerciseGrid({
   exercises: UseQueryResult<ExerciseSummary[]>;
   children: (exercise: ExerciseSummary) => React.ReactNode;
 }) {
+  // Cards rise in only when they replace the skeleton, not when shown from cache.
+  const [animateIn] = useState(exercises.isPending);
   if (exercises.isError) {
     return <QueryError error={exercises.error} onRetry={() => exercises.refetch()} />;
   }
@@ -102,7 +106,15 @@ export function ExerciseGrid({
             // biome-ignore lint/suspicious/noArrayIndexKey: static loading placeholders
             <li key={i} className="aspect-[4/5] animate-pulse rounded-xl bg-muted" />
           ))
-        : exercises.data.map((exercise) => <li key={exercise.id}>{children(exercise)}</li>)}
+        : exercises.data.map((exercise, index) => (
+            <li
+              key={exercise.id}
+              className={animateIn ? entranceClass : undefined}
+              style={animateIn ? entranceDelay(index) : undefined}
+            >
+              {children(exercise)}
+            </li>
+          ))}
     </ul>
   );
 }

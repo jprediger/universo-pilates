@@ -59,6 +59,7 @@ import {
   useWorkout,
   workoutsKey,
 } from '@/lib/workouts';
+import { tick } from '@/platform/haptics';
 
 function SortableExercise({
   item,
@@ -203,7 +204,7 @@ function WorkoutBuilder({
       if ('workoutId' in target && location.key !== 'default') {
         navigate(-1);
       } else {
-        navigate(`/treinos/${saved.id}`, { replace: true });
+        navigate(`/treinos/${saved.id}`, { replace: true, viewTransition: true });
       }
     },
     onError: (e) => toast.error(e.message),
@@ -247,6 +248,9 @@ function WorkoutBuilder({
 
   function onDragEnd({ active, over }: DragEndEvent) {
     if (over) {
+      if (over.id !== active.id) {
+        tick();
+      }
       setItems((current) => moveItem(current, String(active.id), String(over.id)));
     }
   }

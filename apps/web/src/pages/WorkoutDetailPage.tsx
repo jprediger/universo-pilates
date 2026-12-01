@@ -37,6 +37,7 @@ import {
   useWorkout,
   workoutsKey,
 } from '@/lib/workouts';
+import { tick } from '@/platform/haptics';
 
 const studentTab = (studentId: string) => `/alunos/${studentId}?aba=treinos`;
 
@@ -52,7 +53,7 @@ function DuplicateWorkout({ workout }: { workout: Workout }) {
       queryClient.setQueryData([...workoutsKey, 'detail', copy.id], copy);
       await queryClient.invalidateQueries({ queryKey: [...workoutsKey, 'student'] });
       toast.success(`Treino duplicado para ${student.name}.`);
-      navigate(`/treinos/${copy.id}`);
+      navigate(`/treinos/${copy.id}`, { viewTransition: true });
     },
     onError: (error) => toast.error(error.message),
   });
@@ -105,7 +106,7 @@ function DuplicateWorkout({ workout }: { workout: Workout }) {
                         type="button"
                         disabled={duplicate.isPending}
                         onClick={() => duplicate.mutate(student)}
-                        className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left font-medium transition-colors outline-none hover:bg-accent focus-visible:bg-accent disabled:opacity-50"
+                        className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left font-medium transition-colors outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent disabled:opacity-50"
                       >
                         <span className="flex-1 truncate">{student.name}</span>
                         <ChevronRight aria-hidden className="size-5 text-muted-foreground" />
@@ -126,7 +127,7 @@ function DeleteWorkout({ workout }: { workout: Workout }) {
   const remove = useMutation({
     mutationFn: () => deleteWorkout(workout.id),
     onSuccess: async () => {
-      navigate(studentTab(workout.studentId), { replace: true });
+      navigate(studentTab(workout.studentId), { replace: true, viewTransition: true });
       queryClient.removeQueries({ queryKey: [...workoutsKey, 'detail', workout.id] });
       await queryClient.invalidateQueries({ queryKey: [...workoutsKey, 'student'] });
       toast.success('Treino excluído.');
@@ -155,7 +156,10 @@ function DeleteWorkout({ workout }: { workout: Workout }) {
           <AlertDialogAction
             variant="destructive"
             disabled={remove.isPending}
-            onClick={() => remove.mutate()}
+            onClick={() => {
+              tick();
+              remove.mutate();
+            }}
           >
             Excluir
           </AlertDialogAction>
@@ -174,7 +178,7 @@ function WorkoutView({ workout }: { workout: Workout }) {
         fallback={studentTab(workout.studentId)}
         action={
           <Button variant="ghost" size="icon" className="-mr-3" asChild>
-            <Link to={`/treinos/${workout.id}/editar`} aria-label="Editar treino">
+            <Link viewTransition to={`/treinos/${workout.id}/editar`} aria-label="Editar treino">
               <Pencil aria-hidden className="size-5" />
             </Link>
           </Button>
@@ -190,8 +194,9 @@ function WorkoutView({ workout }: { workout: Workout }) {
             // biome-ignore lint/suspicious/noArrayIndexKey: list is replaced as a whole
             <li key={index}>
               <Link
+                viewTransition
                 to={`/exercicios/${e.exerciseId}`}
-                className="flex min-h-16 items-center gap-3 px-3 py-2 transition-colors outline-none hover:bg-accent focus-visible:bg-accent"
+                className="flex min-h-16 items-center gap-3 px-3 py-2 transition-colors outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent"
               >
                 <span className="w-5 text-right text-sm text-muted-foreground">{index + 1}</span>
                 <ExerciseImage
@@ -221,7 +226,7 @@ function WorkoutView({ workout }: { workout: Workout }) {
 
       <div className="grid grid-cols-2 gap-3">
         <Button variant="outline" asChild>
-          <Link to={`/treinos/${workout.id}/editar`}>
+          <Link viewTransition to={`/treinos/${workout.id}/editar`}>
             <Pencil aria-hidden />
             Editar
           </Link>

@@ -20,7 +20,9 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
 import { useWorkout } from '@/lib/workouts';
+import { tick } from '@/platform/haptics';
 import { keepScreenOn } from '@/platform/wakeLock';
 
 const screen =
@@ -35,7 +37,11 @@ function ExitButton({ to }: { to: string }) {
       size="icon"
       aria-label="Sair da aula"
       // Pop the class off the history, so the student's back button doesn't reopen it.
-      onClick={() => (location.key === 'default' ? navigate(to, { replace: true }) : navigate(-1))}
+      onClick={() =>
+        location.key === 'default'
+          ? navigate(to, { replace: true, viewTransition: true })
+          : navigate(-1)
+      }
     >
       <X aria-hidden className="size-6" />
     </Button>
@@ -81,10 +87,30 @@ function ClassView({ workout }: { workout: Workout }) {
         video.pause();
       }
     };
+    const onChange = () => {
+      onSelect();
+      tick();
+    };
+    // How far (in slides, capped at 1) each slide is from the center; CSS fades and shrinks it.
+    const onScroll = () => {
+      const progress = api.scrollProgress();
+      const snaps = api.scrollSnapList();
+      const slides = api.slideNodes();
+      const span = Math.max(snaps.length - 1, 1);
+      snaps.forEach((snap, i) => {
+        const away = Math.min(Math.abs(snap - progress) * span, 1);
+        slides[i]?.style.setProperty('--away', away.toFixed(3));
+      });
+    };
     onSelect();
-    api.on('select', onSelect);
+    onScroll();
+    api.on('select', onChange);
+    api.on('scroll', onScroll);
+    api.on('reInit', onScroll);
     return () => {
-      api.off('select', onSelect);
+      api.off('select', onChange);
+      api.off('scroll', onScroll);
+      api.off('reInit', onScroll);
     };
   }, [api]);
 
@@ -103,12 +129,33 @@ function ClassView({ workout }: { workout: Workout }) {
         )}
       </header>
 
+      {/* Stories-style progress: one segment per exercise, filled up to the current one. */}
+      <div aria-hidden className="flex gap-1 px-3 pb-2">
+        {workout.exercises.map((_, index) => (
+          <span
+            // biome-ignore lint/suspicious/noArrayIndexKey: list never changes during class
+            key={index}
+            className="h-1 flex-1 overflow-hidden rounded-full bg-muted"
+          >
+            <span
+              className={cn(
+                'block h-full origin-left bg-primary transition-[scale] duration-300 ease-(--ease-native)',
+                index > current && 'scale-x-0',
+              )}
+            />
+          </span>
+        ))}
+      </div>
+
       <Carousel setApi={setApi} className="min-h-0 flex-1" aria-label="Exercícios do treino">
         <CarouselContent className="ml-0 h-full">
           {workout.exercises.map((e, index) => (
             // Position is the identity: the same exercise may appear twice.
-            // biome-ignore lint/suspicious/noArrayIndexKey: list never changes during class
-            <CarouselItem key={index} className="flex h-full flex-col overflow-y-auto pl-0">
+            <CarouselItem
+              // biome-ignore lint/suspicious/noArrayIndexKey: list never changes during class
+              key={index}
+              className="flex h-full flex-col overflow-y-auto pl-0 motion-safe:scale-[calc(1-var(--away,0)*0.06)] motion-safe:opacity-[calc(1-var(--away,0)*0.5)]"
+            >
               {/* Fixed aspect, so slides never change size while swiping. */}
               <div className="aspect-[4/3] max-h-[55dvh] w-full shrink-0 bg-muted">
                 {e.videoKey ? (

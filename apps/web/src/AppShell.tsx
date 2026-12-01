@@ -76,7 +76,7 @@ export function AppShell() {
       {/* New pages open at the top; back/forward restores the previous position. */}
       <ScrollRestoration />
       {/* Sub-pages portal a PageHeader into the slot, which hides the brand bar (CSS, no flash). */}
-      <header className="group sticky top-0 z-10 border-b bg-card pt-[env(safe-area-inset-top)]">
+      <header className="vt-app-header group sticky top-0 z-10 border-b bg-card pt-[env(safe-area-inset-top)]">
         <div
           className={cn(
             'flex h-14 items-center gap-2 group-has-[[data-page-header]]:hidden',
@@ -100,12 +100,13 @@ export function AppShell() {
 
       <nav
         aria-label="Navegação principal"
-        className="fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)]"
+        className="vt-app-nav fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)]"
       >
         <ul className="grid grid-cols-2">
           {tabs.map(({ to, also, label, icon: Icon }) => (
             <li key={to}>
               <Link
+                viewTransition
                 to={to}
                 aria-current={active(to) || active(also) ? 'page' : undefined}
                 className="group flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground transition-colors aria-[current=page]:font-semibold aria-[current=page]:text-primary"

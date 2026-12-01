@@ -1,6 +1,7 @@
+import type { ExerciseSummary } from '@universo/shared';
 import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useSearchParams, useViewTransitionState } from 'react-router';
 import {
   ExerciseCardContent,
   ExerciseFilters,
@@ -9,6 +10,26 @@ import {
 } from '@/components/ExerciseBrowser';
 import { Button } from '@/components/ui/button';
 import { useExercises } from '@/lib/exercises';
+import { cn } from '@/lib/utils';
+
+/** Card whose thumbnail grows into the detail photo (shared element, see ExerciseDetailPage). */
+function ExerciseCard({ exercise }: { exercise: ExerciseSummary }) {
+  const to = `/exercicios/${exercise.id}`;
+  // Named only while this card's transition runs: view-transition names must be unique.
+  const morphing = useViewTransitionState(to);
+  return (
+    <Link
+      viewTransition
+      to={to}
+      className={cn(
+        exerciseCardClass,
+        morphing && '[&>:first-child]:[view-transition-name:exercise-photo]',
+      )}
+    >
+      <ExerciseCardContent exercise={exercise} />
+    </Link>
+  );
+}
 
 export function ExercisesPage() {
   // Filters live in the URL, so coming back from an exercise keeps them.
@@ -62,7 +83,7 @@ export function ExercisesPage() {
         size="lg"
         className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 h-12 rounded-2xl px-5 shadow-lg"
       >
-        <Link to="/exercicios/novo">
+        <Link viewTransition to="/exercicios/novo">
           <Plus aria-hidden className="size-5" />
           Novo exercício
         </Link>
@@ -76,11 +97,7 @@ export function ExercisesPage() {
       />
 
       <ExerciseGrid exercises={exercises}>
-        {(exercise) => (
-          <Link to={`/exercicios/${exercise.id}`} className={exerciseCardClass}>
-            <ExerciseCardContent exercise={exercise} />
-          </Link>
-        )}
+        {(exercise) => <ExerciseCard exercise={exercise} />}
       </ExerciseGrid>
     </section>
   );
