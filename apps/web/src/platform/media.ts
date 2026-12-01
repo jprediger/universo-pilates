@@ -91,11 +91,13 @@ export async function capturePoster(file: Blob): Promise<Blob> {
     video.muted = true;
     video.playsInline = true;
     video.preload = 'auto';
-    // iOS Safari ignores preload on a detached <video> and never fires `loadeddata`; metadata is
-    // enough, since the seek below decodes the frame.
-    const loaded = waitFor(video, 'loadedmetadata');
+    const loaded = waitFor(video, 'loadeddata');
     video.src = url;
+    // iOS Safari buffers no frames for a detached <video> (so a seek never completes) until it
+    // plays; muted inline playback needs no user gesture.
+    await video.play().catch(() => undefined);
     await loaded;
+    video.pause();
     const seeked = waitFor(video, 'seeked');
     // Skip a possibly black first frame; recordings may report an unknown (infinite) duration.
     video.currentTime = Number.isFinite(video.duration) ? Math.min(0.5, video.duration / 2) : 0.1;
