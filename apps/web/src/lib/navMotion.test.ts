@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { navDirection } from './navMotion';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { navDirection, trackNavDirection } from './navMotion';
 
 const nav = (from: string, to: string, action: 'PUSH' | 'POP' | 'REPLACE' = 'PUSH') =>
   navDirection({ from, to, action, browserAnimated: false });
@@ -39,5 +39,37 @@ describe('navDirection', () => {
     expect(
       navDirection({ from: '/alunos/1', to: '/alunos', action: 'POP', browserAnimated: true }),
     ).toBe('none');
+  });
+});
+
+describe('trackNavDirection', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('ignores same-URL updates, so a running transition keeps its animation', () => {
+    const root = { dataset: {} as Record<string, string> };
+    vi.stubGlobal('document', { documentElement: root });
+    vi.stubGlobal('window', { addEventListener: () => undefined });
+    let notify: (state: unknown) => void = () => undefined;
+    const at = (pathname: string, historyAction = 'PUSH', search = '') => ({
+      location: { pathname, search },
+      historyAction,
+    });
+    const router = {
+      state: at('/exercicios/1'),
+      subscribe: (listener: typeof notify) => {
+        notify = listener;
+      },
+    } as unknown as Parameters<typeof trackNavDirection>[0];
+
+    trackNavDirection(router);
+    notify(at('/exercicios', 'POP'));
+    expect(root.dataset.nav).toBe('back');
+    // The list re-writes its (unchanged) filters into the URL on mount.
+    notify(at('/exercicios', 'REPLACE'));
+    expect(root.dataset.nav).toBe('back');
+    notify(at('/exercicios', 'REPLACE', '?q=roll'));
+    expect(root.dataset.nav).toBe('tab');
   });
 });

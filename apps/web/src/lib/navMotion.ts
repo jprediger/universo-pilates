@@ -53,12 +53,14 @@ export function trackNavDirection(router: ReturnType<typeof createBrowserRouter>
   );
   let last = router.state.location;
   router.subscribe((state) => {
-    // Fetchers and revalidations also notify; only a new location is a navigation.
-    if (state.location === last) {
+    // Fetchers, revalidations and same-URL replaces also notify. Changing data-nav for them would
+    // switch a running transition's animation halfway (a visible blink).
+    const { pathname: to, search } = state.location;
+    if (to === last.pathname && search === last.search) {
+      last = state.location;
       return;
     }
     const from = last.pathname;
-    const to = state.location.pathname;
     document.documentElement.dataset.nav = navDirection({
       from,
       to,

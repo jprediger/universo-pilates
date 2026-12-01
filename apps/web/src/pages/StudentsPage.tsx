@@ -18,8 +18,11 @@ export function StudentsPage() {
   const debounced = useDebounced(search.trim());
 
   useEffect(() => {
-    setParams(debounced ? { q: debounced } : {}, { replace: true });
-  }, [debounced, setParams]);
+    // Skipped when unchanged: a same-URL navigation on mount would cut into the back transition.
+    if (debounced !== q) {
+      setParams(debounced ? { q: debounced } : {}, { replace: true });
+    }
+  }, [debounced, q, setParams]);
 
   return (
     // Bottom padding keeps the last row clear of the floating button.

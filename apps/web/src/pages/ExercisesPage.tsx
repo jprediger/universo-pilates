@@ -40,6 +40,10 @@ export function ExercisesPage() {
   const exercises = useExercises(q, category);
 
   useEffect(() => {
+    // Skipped when unchanged: a same-URL navigation on mount would cut into the back transition.
+    if (search.trim() === q) {
+      return;
+    }
     const timer = setTimeout(() => {
       setParams(
         (prev) => {
@@ -56,7 +60,7 @@ export function ExercisesPage() {
       );
     }, 300);
     return () => clearTimeout(timer);
-  }, [search, setParams]);
+  }, [search, q, setParams]);
 
   function selectCategory(value: string) {
     setParams(
