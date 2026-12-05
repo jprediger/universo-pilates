@@ -1,3 +1,4 @@
+import type { Apparatus } from '@universo/shared';
 import { sql } from 'drizzle-orm';
 import {
   date,
@@ -58,6 +59,8 @@ export const exercises = pgTable(
       .references(() => studios.id),
     name: text().notNull(),
     description: text().notNull().default(''),
+    // Validated by the shared apparatus schema.
+    apparatus: text().$type<Apparatus>().notNull(),
     photoKey: text(),
     videoKey: text(),
     posterKey: text(),
@@ -118,6 +121,8 @@ export const workouts = pgTable(
     // The class date; the student's current workout is the one with the latest date.
     date: date().notNull(),
     notes: text().notNull().default(''),
+    // Apparatus the class uses; empty means any.
+    apparatus: text().array().$type<Apparatus[]>().notNull().default(sql`'{}'`),
     createdAt: createdAt(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },

@@ -1,3 +1,4 @@
+import type { Apparatus } from '@universo/shared';
 import { sql } from 'drizzle-orm';
 import type { Db } from './db';
 import { categories, exerciseCategories, exercises } from './schema';
@@ -8,7 +9,13 @@ const seedCategories = [
 ] as const;
 
 type Slug = (typeof seedCategories)[number]['slug'];
-type SeedExercise = { name: string; categories: Slug[]; description: string };
+type SeedExercise = {
+  name: string;
+  /** Mat ("Solo") when omitted. */
+  apparatus?: Apparatus;
+  categories: Slug[];
+  description: string;
+};
 
 /** Starter library copied into every new studio, which then edits it freely. Names stay in English, as Brazilian studios use them. */
 export const seedExercises: SeedExercise[] = [
@@ -128,48 +135,56 @@ export const seedExercises: SeedExercise[] = [
   },
   {
     name: 'Footwork no Reformer',
+    apparatus: 'reformer',
     categories: ['strength'],
     description:
       'Deitado no carrinho do Reformer, com a cabeça no apoio, os ombros junto às ombreiras e os pés na barra (calcanhares, dedos ou em V). Estenda as pernas empurrando o carrinho e volte com controle, resistindo às molas. Mantenha a pelve neutra e os joelhos alinhados com os pés. Expire ao estender e inspire ao voltar.',
   },
   {
     name: 'Elephant',
+    apparatus: 'reformer',
     categories: ['strength', 'stretching'],
     description:
       'Em pé no carrinho do Reformer, com os calcanhares junto às ombreiras e as mãos na barra, forme um V invertido com o corpo, a coluna arredondada e o olhar para as pernas. Empurre o carrinho para trás com as pernas e traga-o de volta usando o abdômen, sem mover o tronco e os braços. Expire ao trazer o carrinho. Alonga a parte de trás das pernas enquanto trabalha o controle do centro.',
   },
   {
     name: 'Long Stretch',
+    apparatus: 'reformer',
     categories: ['strength'],
     description:
       'No Reformer, em prancha alta com as mãos na barra, a parte da frente dos pés no apoio de cabeça e os calcanhares contra as ombreiras, o corpo em linha reta. Empurre o carrinho para trás movendo o corpo inteiro a partir dos ombros e traga-o de volta, sem deixar o quadril subir ou cair. Inspire ao empurrar e expire ao voltar. Mantenha o abdômen firme e as escápulas estáveis.',
   },
   {
     name: 'Stomach Massage',
+    apparatus: 'reformer',
     categories: ['strength'],
     description:
       'Sentado na frente do carrinho do Reformer, com a parte da frente dos pés na barra, a coluna arredondada e as mãos apoiadas na borda do carrinho. Estenda as pernas, eleve e abaixe os calcanhares uma vez e dobre os joelhos para voltar, sem perder a forma da coluna. Expire ao estender as pernas e mantenha o abdômen recolhido.',
   },
   {
     name: 'Frog',
+    apparatus: 'reformer',
     categories: ['strength'],
     description:
       'Deitado no Reformer, com as alças nos pés, os joelhos flexionados e abertos e os calcanhares unidos (posição de sapo). Estenda as pernas a cerca de 45° e volte à posição de sapo com controle, resistindo às molas. Mantenha a pelve estável, sem arquear a lombar. Expire ao estender as pernas.',
   },
   {
     name: 'Short Box – Round Back',
+    apparatus: 'reformer',
     categories: ['strength'],
     description:
       'Sentado sobre a short box no Reformer, com os pés presos sob a alça e os braços estendidos à frente. Arredonde a coluna em C e, ao expirar, incline o tronco para trás até onde conseguir manter essa forma; inspire e volte à posição inicial. O movimento vem do abdômen, sem tensionar o pescoço.',
   },
   {
     name: 'Short Box – Twist',
+    apparatus: 'reformer',
     categories: ['strength', 'stretching'],
     description:
       'Sentado sobre a short box no Reformer, com os pés presos sob a alça, a coluna ereta e os braços abertos na altura dos ombros. Gire o tronco para um lado, incline-se em diagonal mantendo a coluna longa, volte e desfaça a rotação. Repita para o outro lado. Expire na rotação e mantenha o quadril parado.',
   },
   {
     name: 'Cat Stretch (Cadillac)',
+    apparatus: 'cadillac',
     categories: ['stretching'],
     description:
       'Ajoelhado na mesa do Cadillac, de frente para a barra de empurrar (push-through), com as mãos nela. Expire arredondando a coluna e levando o quadril para trás; depois inspire empurrando a barra à frente e alongando a coluna até o tronco ficar quase paralelo à mesa. Volte com controle, com o abdômen ativo e os ombros longe das orelhas.',
@@ -198,7 +213,14 @@ export async function seedStudioExercises(tx: Tx, studioId: string) {
   const categoryId = await upsertCategories(tx);
   const rows = await tx
     .insert(exercises)
-    .values(seedExercises.map((e) => ({ studioId, name: e.name, description: e.description })))
+    .values(
+      seedExercises.map((e) => ({
+        studioId,
+        name: e.name,
+        apparatus: e.apparatus ?? 'mat',
+        description: e.description,
+      })),
+    )
     .returning({ id: exercises.id });
   await tx.insert(exerciseCategories).values(
     seedExercises.flatMap((e, i) =>

@@ -41,6 +41,7 @@ async function loadExercise(db: Db, id: string, studioId: string): Promise<Exerc
     id: row.id,
     name: row.name,
     description: row.description,
+    apparatus: row.apparatus,
     photoKey: row.photoKey,
     videoKey: row.videoKey,
     posterKey: row.posterKey,
@@ -106,13 +107,16 @@ export const exerciseRoutes: FastifyPluginAsyncZod<ExerciseOptions> = async (
       },
     },
     async (request) => {
-      const { q, category } = request.query;
+      const { q, category, apparatus } = request.query;
       const filters: (SQL | undefined)[] = [
         eq(exercises.studioId, request.studioId),
         isNull(exercises.archivedAt),
       ];
       if (q) {
         filters.push(ilike(exercises.name, `%${escapeLike(q)}%`));
+      }
+      if (apparatus.length > 0) {
+        filters.push(inArray(exercises.apparatus, apparatus));
       }
       if (category) {
         filters.push(

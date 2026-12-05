@@ -27,6 +27,7 @@ const workout = (exercises: WorkoutExercise[]): Workout => ({
   notes: 'Respiração',
   instructorId: '3f9c2d1e-4b5a-4c6d-8e7f-a0b1c2d3e4f5',
   instructorName: 'Bia',
+  apparatus: ['reformer', 'chair'],
   createdAt: '2026-11-30T12:00:00.000Z',
   exercises,
 });
@@ -77,6 +78,7 @@ describe('copyLatest', () => {
       date: '2026-11-30',
       instructorId: null,
       notes: '',
+      apparatus: [],
       items: [],
     });
   });
@@ -86,6 +88,7 @@ describe('copyLatest', () => {
     expect(state.date).toBe('2026-11-30');
     expect(state.instructorId).toBeNull();
     expect(state.notes).toBe('Respiração');
+    expect(state.apparatus).toEqual(['reformer', 'chair']);
     expect(ids(state.items)).toEqual(['a', 'c', 'a']);
     expect(new Set(state.items.map((i) => i.key)).size).toBe(3);
   });

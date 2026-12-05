@@ -20,7 +20,8 @@ export function useCategories() {
   });
 }
 
-export function useExercises(q: string, category: string) {
+/** `apparatus`: exercises on any of them; empty means all. */
+export function useExercises(q: string, category: string, apparatus: readonly string[]) {
   const params = new URLSearchParams();
   if (q) {
     params.set('q', q);
@@ -28,8 +29,11 @@ export function useExercises(q: string, category: string) {
   if (category) {
     params.set('category', category);
   }
+  if (apparatus.length > 0) {
+    params.set('apparatus', apparatus.join(','));
+  }
   return useQuery({
-    queryKey: [...exercisesKey, 'list', q, category],
+    queryKey: [...exercisesKey, 'list', q, category, apparatus],
     queryFn: () => api(`/exercises?${params}`, exerciseListResponseSchema),
     // Keeps the grid on screen while a new search loads.
     placeholderData: keepPreviousData,

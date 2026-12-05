@@ -36,8 +36,9 @@ export function ExercisesPage() {
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
   const category = params.get('categoria') ?? '';
+  const apparatus = params.get('aparelho') ?? '';
   const [search, setSearch] = useState(q);
-  const exercises = useExercises(q, category);
+  const exercises = useExercises(q, category, apparatus ? [apparatus] : []);
 
   useEffect(() => {
     // Skipped when unchanged: a same-URL navigation on mount would cut into the back transition.
@@ -62,14 +63,14 @@ export function ExercisesPage() {
     return () => clearTimeout(timer);
   }, [search, q, setParams]);
 
-  function selectCategory(value: string) {
+  function setFilter(name: 'categoria' | 'aparelho', value: string) {
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
         if (value) {
-          next.set('categoria', value);
+          next.set(name, value);
         } else {
-          next.delete('categoria');
+          next.delete(name);
         }
         return next;
       },
@@ -97,7 +98,9 @@ export function ExercisesPage() {
         search={search}
         onSearchChange={setSearch}
         category={category}
-        onCategoryChange={selectCategory}
+        onCategoryChange={(value) => setFilter('categoria', value)}
+        apparatus={apparatus}
+        onApparatusChange={(value) => setFilter('aparelho', value)}
       />
 
       <ExerciseGrid exercises={exercises}>

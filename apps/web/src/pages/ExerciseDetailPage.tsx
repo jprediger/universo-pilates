@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { APPARATUS_LABELS } from '@universo/shared';
 import { Archive, Pencil } from 'lucide-react';
 import { Link, useNavigate, useParams, useViewTransitionState } from 'react-router';
 import { toast } from 'sonner';
@@ -66,23 +67,24 @@ export function ExerciseDetailPage() {
 
       <ExerciseImage photoKey={e.photoKey} variant="display" className={photoClass} />
 
-      {(e.categories.length > 0 || e.archived) && (
-        <ul className="flex flex-wrap gap-2">
-          {e.archived && (
-            <li className="rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground">
-              Arquivado
-            </li>
-          )}
-          {e.categories.map((c) => (
-            <li
-              key={c.id}
-              className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground"
-            >
-              {c.name}
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="flex flex-wrap gap-2">
+        {e.archived && (
+          <li className="rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground">
+            Arquivado
+          </li>
+        )}
+        <li className="rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
+          {APPARATUS_LABELS[e.apparatus]}
+        </li>
+        {e.categories.map((c) => (
+          <li
+            key={c.id}
+            className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground"
+          >
+            {c.name}
+          </li>
+        ))}
+      </ul>
 
       {e.description && <p className="leading-relaxed whitespace-pre-line">{e.description}</p>}
 

@@ -1,6 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
+  APPARATUS,
+  APPARATUS_LABELS,
   type Exercise,
   type ExerciseData,
   type ExerciseInput,
@@ -13,6 +15,7 @@ import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
+import { chipClass } from '@/components/ExerciseBrowser';
 import { ExerciseImage, ExerciseVideo } from '@/components/ExerciseMedia';
 import { PageHeader } from '@/components/PageHeader';
 import { QueryError } from '@/components/QueryError';
@@ -32,7 +35,8 @@ import {
 } from '@/lib/exercises';
 import { capturePoster, pickFile, resizePhoto } from '@/platform/media';
 
-const emptyExercise: ExerciseInput = {
+// No apparatus preselected: the instructor must pick one.
+const emptyExercise: Partial<ExerciseInput> = {
   name: '',
   description: '',
   categoryIds: [],
@@ -55,6 +59,7 @@ function ExerciseForm({ exercise }: { exercise?: Exercise }) {
       ? {
           name: exercise.name,
           description: exercise.description,
+          apparatus: exercise.apparatus,
           categoryIds: exercise.categories.map((c) => c.id),
           photoKey: exercise.photoKey,
           videoKey: exercise.videoKey,
@@ -174,6 +179,38 @@ function ExerciseForm({ exercise }: { exercise?: Exercise }) {
       </div>
 
       <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm font-medium">Aparelho</legend>
+        <Controller
+          control={form.control}
+          name="apparatus"
+          render={({ field }) => (
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              spacing={2}
+              className="flex-wrap"
+              value={field.value ?? ''}
+              aria-invalid={errors.apparatus ? true : undefined}
+              aria-describedby={errors.apparatus ? 'apparatus-error' : undefined}
+              // Ignores the deselect (''): an exercise always has one apparatus.
+              onValueChange={(value) => value && field.onChange(value)}
+            >
+              {APPARATUS.map((a) => (
+                <ToggleGroupItem key={a} value={a} className={chipClass}>
+                  {APPARATUS_LABELS[a]}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          )}
+        />
+        {errors.apparatus && (
+          <p id="apparatus-error" className="text-sm text-destructive">
+            {errors.apparatus.message}
+          </p>
+        )}
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">Categorias</legend>
         <Controller
           control={form.control}
@@ -188,11 +225,7 @@ function ExerciseForm({ exercise }: { exercise?: Exercise }) {
               onValueChange={field.onChange}
             >
               {categories.data?.map((c) => (
-                <ToggleGroupItem
-                  key={c.id}
-                  value={c.id}
-                  className="rounded-full px-4 data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
-                >
+                <ToggleGroupItem key={c.id} value={c.id} className={chipClass}>
                   {c.name}
                 </ToggleGroupItem>
               ))}

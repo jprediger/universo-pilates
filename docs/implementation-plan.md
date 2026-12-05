@@ -50,7 +50,8 @@ studios             id, name
 instructors         id, studio_id → studios, name, email (unique, stored lowercase), password_hash
 sessions            id (sha256 of the token), instructor_id → instructors (cascade), expires_at
 categories          id, slug ('stretching' | 'strength'), name (pt-BR label)
-exercises           id, studio_id → studios, name, description,
+exercises           id, studio_id → studios, name, description, apparatus (one of the shared
+                    APPARATUS list, not null),
                     photo_key, video_key, poster_key (all nullable), archived_at, updated_at
 exercise_categories exercise_id → exercises (cascade), category_id → categories; PK (both)
 students            id, studio_id → studios, name, phone, birth_date, notes, health_notes,
@@ -58,7 +59,7 @@ students            id, studio_id → studios, name, phone, birth_date, notes, h
 workouts            id, studio_id → studios, student_id → students (cascade),
                     created_by → instructors (set null), instructor_id → instructors (set null,
                     who conducted the class), date (class date, not null),
-                    notes, created_at, updated_at
+                    notes, apparatus (text[], empty = any), created_at, updated_at
 workout_exercises   workout_id → workouts (cascade), position, exercise_id → exercises (restrict);
                     PK (workout_id, position)
 ```
@@ -79,7 +80,7 @@ All routes under `/api`. JSON only, except uploads (multipart). Every route exce
 | GET | `/auth/me` | instructor + studio name |
 | GET | `/categories` | |
 | GET | `/instructors` | studio's instructors (id, name), for the pickers |
-| GET | `/exercises?q=&category=` | studio's, not archived |
+| GET | `/exercises?q=&category=&apparatus=reformer,chair` | studio's, not archived |
 | GET | `/exercises/:id` | |
 | POST | `/exercises` | |
 | PATCH | `/exercises/:id` | 404 for other studio or archived |
@@ -397,6 +398,13 @@ Notes:
 - [x] Student: optional "Instrutor responsável" (studio instructor), in the form and the *Dados* tab.
 - [x] Workout: required "Instrutor da aula", defaulting to the logged-in instructor ("Novo treino" doesn't copy it); shown on the Treinos cards and the workout detail. Duplicating keeps it. Migration `0006_instructors` backfills it from `created_by`.
 - [x] Both ids must be an instructor of the studio (400 otherwise). A removed instructor leaves them null.
+
+---
+
+## Apparatus
+
+- [x] Exercise: required "Aparelho", exactly one of Cadillac, Reformer, Ladder Barrel, Chair, Solo (`mat`), Aeropilates (fixed list in `packages/shared`, no table). Shown on the detail. Library and picker filters (apparatus, category) live in a "Filtros" bottom sheet behind a button next to the search; active ones show as removable chips (`?aparelho=`, `?categoria=`). Migration `0007_apparatus` sets the starter exercises by name and every other existing exercise to Solo.
+- [x] Workout: "Aparelhos da aula" (multi-select, saved, copied into the next workout and by duplicate). The "Adicionar exercício" picker lists only exercises on those apparatus (all when none), with chips to narrow to one.
 
 ---
 

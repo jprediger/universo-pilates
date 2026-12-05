@@ -18,27 +18,39 @@ describe('workoutInputSchema', () => {
     const workout = workoutInputSchema.parse({
       date,
       instructorId,
+      apparatus: ['reformer', 'chair'],
       notes: '  Foco na respiração. ',
       exerciseIds: [b, a, b],
     });
     expect(workout).toEqual({
       date,
       instructorId,
+      apparatus: ['reformer', 'chair'],
       notes: 'Foco na respiração.',
       exerciseIds: [b, a, b],
     });
   });
 
   it('requires the instructor who conducts the class', () => {
-    const result = workoutInputSchema.safeParse({ date, notes: '', exerciseIds: [a] });
+    const result = workoutInputSchema.safeParse({
+      date,
+      notes: '',
+      apparatus: [],
+      exerciseIds: [a],
+    });
     expect(result.error?.issues[0]?.message).toBe('Informe o instrutor.');
   });
 
   it('accepts class dates from 2000 up to a year ahead', () => {
     for (const d of ['2000-01-01', '2026-11-29', '2026-12-01', '2027-11-30']) {
       expect(
-        workoutInputSchema.safeParse({ date: d, instructorId, notes: '', exerciseIds: [a] })
-          .success,
+        workoutInputSchema.safeParse({
+          date: d,
+          instructorId,
+          notes: '',
+          apparatus: [],
+          exerciseIds: [a],
+        }).success,
       ).toBe(true);
     }
   });
@@ -46,20 +58,37 @@ describe('workoutInputSchema', () => {
   it('rejects dates out of bounds, malformed or missing', () => {
     for (const d of ['1999-12-31', '2027-12-01', '2026-02-29', '30/11/2026', '', undefined]) {
       expect(
-        workoutInputSchema.safeParse({ date: d, instructorId, notes: '', exerciseIds: [a] })
-          .success,
+        workoutInputSchema.safeParse({
+          date: d,
+          instructorId,
+          notes: '',
+          apparatus: [],
+          exerciseIds: [a],
+        }).success,
       ).toBe(false);
     }
   });
 
   it('requires at least one exercise, with a pt-BR message', () => {
-    const result = workoutInputSchema.safeParse({ date, instructorId, notes: '', exerciseIds: [] });
+    const result = workoutInputSchema.safeParse({
+      date,
+      instructorId,
+      notes: '',
+      apparatus: [],
+      exerciseIds: [],
+    });
     expect(result.error?.issues[0]?.message).toBe('Adicione pelo menos um exercício.');
   });
 
   it('rejects ids that are not uuids', () => {
     expect(
-      workoutInputSchema.safeParse({ date, instructorId, notes: '', exerciseIds: ['1'] }).success,
+      workoutInputSchema.safeParse({
+        date,
+        instructorId,
+        notes: '',
+        apparatus: [],
+        exerciseIds: ['1'],
+      }).success,
     ).toBe(false);
   });
 
@@ -68,6 +97,7 @@ describe('workoutInputSchema', () => {
       workoutInputSchema.safeParse({
         date,
         instructorId,
+        apparatus: [],
         notes: 'x'.repeat(4001),
         exerciseIds: [a],
       }).success,
@@ -76,6 +106,7 @@ describe('workoutInputSchema', () => {
       workoutInputSchema.safeParse({
         date,
         instructorId,
+        apparatus: [],
         notes: '',
         exerciseIds: Array(101).fill(a),
       }).success,

@@ -18,12 +18,20 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { localIsoDate, type WorkoutData, workoutInputSchema } from '@universo/shared';
+import {
+  APPARATUS,
+  APPARATUS_LABELS,
+  type Apparatus,
+  localIsoDate,
+  type WorkoutData,
+  workoutInputSchema,
+} from '@universo/shared';
 import { Check, GripVertical, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import {
+  chipClass,
   ExerciseCardContent,
   ExerciseFilters,
   ExerciseGrid,
@@ -45,6 +53,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useMe } from '@/lib/auth';
 import { useExercises } from '@/lib/exercises';
 import { useInstructors } from '@/lib/instructors';
@@ -127,17 +136,28 @@ function SortableExercise({
 
 /** "Adicionar exercício": the library (active exercises only) in a bottom sheet. */
 function ExercisePicker({
+  workoutApparatus,
   addedIds,
   onPick,
   onUnpick,
 }: {
+  /** The class's apparatus: the picker only lists exercises on them (all when empty). */
+  workoutApparatus: Apparatus[];
   addedIds: ReadonlySet<string>;
   onPick: (item: BuilderItem) => void;
   onUnpick: (exerciseId: string) => void;
 }) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
-  const exercises = useExercises(useDebounced(search.trim()), category);
+  const [chosen, setChosen] = useState('');
+  const options = workoutApparatus.length > 0 ? workoutApparatus : APPARATUS;
+  // A choice dropped from the class's apparatus no longer filters.
+  const apparatus = (options as readonly string[]).includes(chosen) ? chosen : '';
+  const exercises = useExercises(
+    useDebounced(search.trim()),
+    category,
+    apparatus ? [apparatus] : workoutApparatus,
+  );
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -159,6 +179,9 @@ function ExercisePicker({
             onSearchChange={setSearch}
             category={category}
             onCategoryChange={setCategory}
+            apparatus={apparatus}
+            onApparatusChange={setChosen}
+            apparatusOptions={options}
           />
           <ExerciseGrid exercises={exercises}>
             {(exercise) => {
@@ -218,6 +241,7 @@ function WorkoutBuilder({
   const [items, setItems] = useState(initial.items);
   const [notes, setNotes] = useState(initial.notes);
   const [date, setDate] = useState(initial.date);
+  const [apparatus, setApparatus] = useState(initial.apparatus);
   const me = useMe();
   const instructors = useInstructors();
   // The logged-in instructor is loaded before any page renders (RequireAuth).
@@ -252,6 +276,7 @@ function WorkoutBuilder({
       date,
       instructorId,
       notes,
+      apparatus,
       exerciseIds: items.map((i) => i.exerciseId),
     });
     if (!parsed.success) {
@@ -347,6 +372,29 @@ function WorkoutBuilder({
         )}
       </div>
 
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm font-medium">Aparelhos da aula</legend>
+        <ToggleGroup
+          type="multiple"
+          variant="outline"
+          spacing={2}
+          className="flex-wrap"
+          aria-describedby="apparatus-hint"
+          value={apparatus}
+          // Kept in the UI order, whatever order they were tapped in.
+          onValueChange={(value) => setApparatus(APPARATUS.filter((a) => value.includes(a)))}
+        >
+          {APPARATUS.map((a) => (
+            <ToggleGroupItem key={a} value={a} className={chipClass}>
+              {APPARATUS_LABELS[a]}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        <p id="apparatus-hint" className="text-sm text-muted-foreground">
+          Filtra os exercícios ao adicionar. Nenhum marcado mostra todos.
+        </p>
+      </fieldset>
+
       <section className="flex flex-col gap-3">
         <h2 className="text-base font-semibold">Exercícios</h2>
         {items.length === 0 ? (
@@ -375,6 +423,7 @@ function WorkoutBuilder({
           </DndContext>
         )}
         <ExercisePicker
+          workoutApparatus={apparatus}
           addedIds={new Set(items.map((i) => i.exerciseId))}
           onPick={(item) => {
             setItems((current) => [...current, item]);

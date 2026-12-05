@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import {
+  type Apparatus,
   type Workout,
   type WorkoutData,
   type WorkoutExercise,
@@ -52,6 +53,7 @@ export interface BuilderState {
   /** Who conducts the class; null means "the logged-in instructor". */
   instructorId: string | null;
   notes: string;
+  apparatus: Apparatus[];
   items: BuilderItem[];
 }
 
@@ -80,6 +82,7 @@ export const builderFrom = (workout: Workout): BuilderState => ({
   date: workout.date,
   instructorId: workout.instructorId,
   notes: workout.notes,
+  apparatus: workout.apparatus,
   items: workout.exercises.map(toBuilderItem),
 });
 
@@ -94,7 +97,7 @@ export const copyLatest = (latest: Workout | undefined, today: string): BuilderS
         date: today,
         instructorId: null,
       }
-    : { date: today, instructorId: null, notes: '', items: [] };
+    : { date: today, instructorId: null, notes: '', apparatus: [], items: [] };
 
 // Class dates are calendar dates (`YYYY-MM-DD`): handled as UTC midnights so no time zone or DST
 // change shifts them.

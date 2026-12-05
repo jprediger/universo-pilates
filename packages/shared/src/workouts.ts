@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { apparatusSchema } from './exercises';
 import { localIsoDate } from './students';
 
 /** The class date, `YYYY-MM-DD`: from 2000 up to a year ahead (workouts may be built in advance). */
@@ -19,6 +20,8 @@ export const workoutInputSchema = z.object({
   /** Who conducts the class: an instructor of the studio. */
   instructorId: z.uuid('Informe o instrutor.'),
   notes: z.string().trim().max(4000, 'Texto longo demais.'),
+  /** Apparatus the class uses (filters the exercise picker); empty means any. */
+  apparatus: z.array(apparatusSchema).max(20),
   exerciseIds: z
     .array(z.uuid())
     .min(1, 'Adicione pelo menos um exercício.')
@@ -63,6 +66,7 @@ export const workoutSchema = z.object({
   notes: z.string(),
   instructorId: z.uuid().nullable(),
   instructorName: z.string().nullable(),
+  apparatus: z.array(apparatusSchema),
   createdAt: z.iso.datetime({ offset: true }),
   exercises: z.array(workoutExerciseSchema),
 });
