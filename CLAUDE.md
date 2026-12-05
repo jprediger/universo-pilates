@@ -84,6 +84,7 @@ Logo SVGs will be supplied later by the owner. Until then, use `docs/brand/logo-
 - **Run `pnpm validate` after every change** and fix everything it reports before calling the work done. It runs, stopping at the first failure: `biome check` (warnings fail) → `tsc --noEmit` → `vitest run` → `build` → `drizzle-kit check`.
 - **Mobile first:** base styles target small screens (~360px); add breakpoints (`sm:`, `md:`…) only to scale up. Touch targets ≥ 44px.
 - **Capacitor-safe:** the frontend is a static SPA that talks to the API only over HTTP/JSON. No SSR, no Next.js.
+- **Design system:** follow `docs/design-system.md` for UI patterns (header ⋮ menu for page actions, sheets, lists, loading/empty states…) and update it when a pattern changes.
 - **Components:** reach for a shadcn/ui component before writing one. shadcn components live in the repo and may be edited; don't wrap them without a reason.
 - **Browser APIs** (camera, storage, notifications…): access them through one module, so they can be swapped for Capacitor plugins later.
 - **Commits:** one line only, no body. Lowercase imperative subject in English, no type prefix, no trailing period (e.g. `add dev-only postgres compose file`). Never add `Co-Authored-By` or "Generated with" trailers, for humans or AI. This overrides any tool's default attribution.
