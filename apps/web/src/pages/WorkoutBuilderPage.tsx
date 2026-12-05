@@ -35,6 +35,7 @@ import { QueryError } from '@/components/QueryError';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
 import {
   Sheet,
   SheetContent,
@@ -44,7 +45,9 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
+import { useMe } from '@/lib/auth';
 import { useExercises } from '@/lib/exercises';
+import { useInstructors } from '@/lib/instructors';
 import { useStudent } from '@/lib/students';
 import { cn, useDebounced } from '@/lib/utils';
 import {
@@ -215,8 +218,13 @@ function WorkoutBuilder({
   const [items, setItems] = useState(initial.items);
   const [notes, setNotes] = useState(initial.notes);
   const [date, setDate] = useState(initial.date);
+  const me = useMe();
+  const instructors = useInstructors();
+  // The logged-in instructor is loaded before any page renders (RequireAuth).
+  const [instructorId, setInstructorId] = useState(initial.instructorId ?? me.data?.id ?? '');
   const [error, setError] = useState<string>();
   const [dateError, setDateError] = useState<string>();
+  const [instructorError, setInstructorError] = useState<string>();
   const sensors = useSensors(
     useSensor(MouseSensor),
     useSensor(TouchSensor),
@@ -242,13 +250,15 @@ function WorkoutBuilder({
     event.preventDefault();
     const parsed = workoutInputSchema.safeParse({
       date,
+      instructorId,
       notes,
       exerciseIds: items.map((i) => i.exerciseId),
     });
     if (!parsed.success) {
       const { issues } = parsed.error;
       setDateError(issues.find((i) => i.path[0] === 'date')?.message);
-      setError(issues.find((i) => i.path[0] !== 'date')?.message);
+      setInstructorError(issues.find((i) => i.path[0] === 'instructorId')?.message);
+      setError(issues.find((i) => i.path[0] === 'exerciseIds')?.message);
       return;
     }
     save.mutate(parsed.data);
@@ -302,6 +312,37 @@ function WorkoutBuilder({
         {dateError && (
           <p id="date-error" className="text-sm text-destructive">
             {dateError}
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="instructorId">Instrutor da aula</Label>
+        <NativeSelect
+          id="instructorId"
+          value={instructorId}
+          aria-invalid={instructorError ? true : undefined}
+          aria-describedby={instructorError ? 'instructorId-error' : undefined}
+          onChange={(event) => {
+            setInstructorId(event.target.value);
+            setInstructorError(undefined);
+          }}
+        >
+          {/* The current value shows even before the list loads (or if it was removed). */}
+          {!instructors.data?.some((i) => i.id === instructorId) && (
+            <option value={instructorId}>
+              {instructorId === me.data?.id ? me.data.name : 'Selecione'}
+            </option>
+          )}
+          {instructors.data?.map((i) => (
+            <option key={i.id} value={i.id}>
+              {i.name}
+            </option>
+          ))}
+        </NativeSelect>
+        {instructorError && (
+          <p id="instructorId-error" className="text-sm text-destructive">
+            {instructorError}
           </p>
         )}
       </div>

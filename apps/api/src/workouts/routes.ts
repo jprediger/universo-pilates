@@ -5,12 +5,13 @@ import {
   workoutListResponseSchema,
   workoutSchema,
 } from '@universo/shared';
-import { and, asc, count, desc, eq, inArray, lt } from 'drizzle-orm';
+import { and, asc, count, desc, eq, getTableColumns, inArray, lt } from 'drizzle-orm';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { Db } from '../db';
 import { AppError, notFound } from '../errors';
-import { exercises, students, workoutExercises, workouts } from '../schema';
+import { checkInstructor } from '../instructors/routes';
+import { exercises, instructors, students, workoutExercises, workouts } from '../schema';
 import { exerciseIdsError } from './exercise-ids';
 
 export interface WorkoutOptions {
@@ -32,8 +33,9 @@ async function studentExists(db: Db, id: string, studioId: string) {
 /** The workout with its exercises in order; throws 404 if it isn't the studio's. */
 async function loadWorkout(db: Db, id: string, studioId: string): Promise<Workout> {
   const [row] = await db
-    .select()
+    .select({ ...getTableColumns(workouts), instructorName: instructors.name })
     .from(workouts)
+    .leftJoin(instructors, eq(workouts.instructorId, instructors.id))
     .where(and(eq(workouts.id, id), eq(workouts.studioId, studioId)));
   if (!row) {
     throw notFound();
@@ -57,6 +59,8 @@ async function loadWorkout(db: Db, id: string, studioId: string): Promise<Workou
     studentId: row.studentId,
     date: row.date,
     notes: row.notes,
+    instructorId: row.instructorId,
+    instructorName: row.instructorName,
     createdAt: row.createdAt.toISOString(),
     exercises: items.map(({ archivedAt, ...e }) => ({ ...e, archived: archivedAt !== null })),
   };
@@ -113,14 +117,16 @@ export const workoutRoutes: FastifyPluginAsyncZod<WorkoutOptions> = async (app, 
           date: workouts.date,
           createdAt: workouts.createdAt,
           notes: workouts.notes,
+          instructorName: instructors.name,
           exerciseCount: count(workoutExercises.position),
         })
         .from(workouts)
+        .leftJoin(instructors, eq(workouts.instructorId, instructors.id))
         .leftJoin(workoutExercises, eq(workoutExercises.workoutId, workouts.id))
         .where(
           and(eq(workouts.studentId, request.params.id), eq(workouts.studioId, request.studioId)),
         )
-        .groupBy(workouts.id)
+        .groupBy(workouts.id, instructors.name)
         .orderBy(desc(workouts.date), desc(workouts.createdAt));
       // Positions are 0..n-1 (see insertExercises), so `< 4` is the first four.
       const names = rows.length
@@ -158,6 +164,7 @@ export const workoutRoutes: FastifyPluginAsyncZod<WorkoutOptions> = async (app, 
         throw notFound();
       }
       await checkExercises(db, studioId, request.body.exerciseIds);
+      await checkInstructor(db, request.body.instructorId, studioId);
       const id = await db.transaction((tx) =>
         insertWorkout(
           tx,
@@ -165,6 +172,7 @@ export const workoutRoutes: FastifyPluginAsyncZod<WorkoutOptions> = async (app, 
             studioId,
             studentId: request.params.id,
             createdBy: request.instructor.id,
+            instructorId: request.body.instructorId,
             date: request.body.date,
             notes: request.body.notes,
           },
@@ -194,10 +202,16 @@ export const workoutRoutes: FastifyPluginAsyncZod<WorkoutOptions> = async (app, 
         request.body.exerciseIds,
         new Set(current.exercises.map((e) => e.exerciseId)),
       );
+      await checkInstructor(db, request.body.instructorId, studioId);
       await db.transaction(async (tx) => {
         await tx
           .update(workouts)
-          .set({ date: request.body.date, notes: request.body.notes, updatedAt: new Date() })
+          .set({
+            date: request.body.date,
+            instructorId: request.body.instructorId,
+            notes: request.body.notes,
+            updatedAt: new Date(),
+          })
           .where(and(eq(workouts.id, id), eq(workouts.studioId, studioId)));
         await tx.delete(workoutExercises).where(eq(workoutExercises.workoutId, id));
         await insertExercises(tx, id, request.body.exerciseIds);
@@ -239,6 +253,7 @@ export const workoutRoutes: FastifyPluginAsyncZod<WorkoutOptions> = async (app, 
             studioId,
             studentId: request.body.studentId,
             createdBy: request.instructor.id,
+            instructorId: source.instructorId,
             date: source.date,
             notes: source.notes,
           },

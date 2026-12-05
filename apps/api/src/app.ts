@@ -15,6 +15,7 @@ import { createDb } from './db';
 import type { Env } from './env';
 import { AppError, apiError, loggableError } from './errors';
 import { exerciseRoutes } from './exercises/routes';
+import { instructorRoutes } from './instructors/routes';
 import { mediaRoutes } from './media/routes';
 import { studentRoutes } from './students/routes';
 import { workoutRoutes } from './workouts/routes';
@@ -103,6 +104,7 @@ export function buildApp(env: Env, sql: Sql) {
         authed.addHook('onRequest', requireAuth(auth));
         authed.register(sessionRoutes, auth);
         authed.register(exerciseRoutes, { db: auth.db, mediaDir });
+        authed.register(instructorRoutes, { db: auth.db });
         authed.register(mediaRoutes, { mediaDir });
         authed.register(studentRoutes, { db: auth.db });
         authed.register(workoutRoutes, { db: auth.db });

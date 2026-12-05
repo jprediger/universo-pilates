@@ -7,6 +7,7 @@ const valid = {
   birthDate: '1990-05-20',
   notes: 'Prefere aulas pela manhã.',
   healthNotes: 'Hérnia de disco L4-L5.',
+  responsibleInstructorId: '3f9c2d1e-4b5a-4c6d-8e7f-a0b1c2d3e4f5',
 };
 
 describe('studentInputSchema', () => {
@@ -15,6 +16,15 @@ describe('studentInputSchema', () => {
     vi.setSystemTime(new Date(2026, 10, 30, 12));
   });
   afterEach(() => vi.useRealTimers());
+
+  it('turns an empty responsible instructor into null and rejects other ids', () => {
+    expect(
+      studentInputSchema.parse({ ...valid, responsibleInstructorId: '' }).responsibleInstructorId,
+    ).toBeNull();
+    expect(studentInputSchema.safeParse({ ...valid, responsibleInstructorId: 'x' }).success).toBe(
+      false,
+    );
+  });
 
   it('trims the name and keeps only the phone digits', () => {
     const student = studentInputSchema.parse(valid);

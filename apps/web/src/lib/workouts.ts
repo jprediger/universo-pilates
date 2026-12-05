@@ -49,6 +49,8 @@ type BuilderExercise = Pick<WorkoutExercise, 'exerciseId' | 'name' | 'photoKey' 
 export type BuilderItem = BuilderExercise & { key: string };
 export interface BuilderState {
   date: string;
+  /** Who conducts the class; null means "the logged-in instructor". */
+  instructorId: string | null;
   notes: string;
   items: BuilderItem[];
 }
@@ -76,18 +78,23 @@ export function moveItem(items: BuilderItem[], activeKey: string, overKey: strin
 /** Builder state for editing `workout` (its archived exercises may stay). */
 export const builderFrom = (workout: Workout): BuilderState => ({
   date: workout.date,
+  instructorId: workout.instructorId,
   notes: workout.notes,
   items: workout.exercises.map(toBuilderItem),
 });
 
-/** A new workout (class on `today`) starts as a copy of the latest one, minus archived exercises. */
+/**
+ * A new workout (class on `today`) starts as a copy of the latest one, minus archived exercises;
+ * the class instructor is not copied.
+ */
 export const copyLatest = (latest: Workout | undefined, today: string): BuilderState =>
   latest
     ? {
         ...builderFrom({ ...latest, exercises: latest.exercises.filter((e) => !e.archived) }),
         date: today,
+        instructorId: null,
       }
-    : { date: today, notes: '', items: [] };
+    : { date: today, instructorId: null, notes: '', items: [] };
 
 // Class dates are calendar dates (`YYYY-MM-DD`): handled as UTC midnights so no time zone or DST
 // change shifts them.

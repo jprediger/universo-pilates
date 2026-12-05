@@ -25,6 +25,8 @@ const workout = (exercises: WorkoutExercise[]): Workout => ({
   studentId: '7c1f2a33-8e4d-4b6a-a1c2-3d4e5f607182',
   date: '2026-11-28',
   notes: 'Respiração',
+  instructorId: '3f9c2d1e-4b5a-4c6d-8e7f-a0b1c2d3e4f5',
+  instructorName: 'Bia',
   createdAt: '2026-11-30T12:00:00.000Z',
   exercises,
 });
@@ -64,6 +66,7 @@ describe('builderFrom', () => {
     const state = builderFrom(workout([ex('a'), ex('b', true)]));
     expect(state.notes).toBe('Respiração');
     expect(state.date).toBe('2026-11-28');
+    expect(state.instructorId).toBe('3f9c2d1e-4b5a-4c6d-8e7f-a0b1c2d3e4f5');
     expect(ids(state.items)).toEqual(['a', 'b']);
   });
 });
@@ -72,14 +75,16 @@ describe('copyLatest', () => {
   it('starts empty when the student has no workout', () => {
     expect(copyLatest(undefined, '2026-11-30')).toEqual({
       date: '2026-11-30',
+      instructorId: null,
       notes: '',
       items: [],
     });
   });
 
-  it('copies notes and exercises in order, dropping archived ones', () => {
+  it('copies notes and exercises in order, dropping archived ones and the instructor', () => {
     const state = copyLatest(workout([ex('a'), ex('b', true), ex('c'), ex('a')]), '2026-11-30');
     expect(state.date).toBe('2026-11-30');
+    expect(state.instructorId).toBeNull();
     expect(state.notes).toBe('Respiração');
     expect(ids(state.items)).toEqual(['a', 'c', 'a']);
     expect(new Set(state.items.map((i) => i.key)).size).toBe(3);

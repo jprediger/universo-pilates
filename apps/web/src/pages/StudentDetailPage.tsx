@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useInstructors } from '@/lib/instructors';
 import {
   ageOn,
   deleteStudent,
@@ -100,6 +101,7 @@ function DeleteStudent({ student }: { student: Student }) {
 export function StudentDetailPage() {
   const { id = '' } = useParams();
   const student = useStudent(id);
+  const instructors = useInstructors();
   // The open tab lives in the URL, so coming back to the student keeps it.
   const [params, setParams] = useSearchParams();
   const tab = TABS.find((t) => t === params.get('aba')) ?? 'dados';
@@ -122,6 +124,7 @@ export function StudentDetailPage() {
   }
 
   const s = student.data;
+  const responsible = instructors.data?.find((i) => i.id === s.responsibleInstructorId)?.name;
   return (
     <article className="flex flex-col gap-4">
       <PageHeader
@@ -179,6 +182,7 @@ export function StudentDetailPage() {
             <Field label="Data de nascimento">
               {s.birthDate ? `${formatBirthDate(s.birthDate)} (${age(s.birthDate)})` : empty}
             </Field>
+            <Field label="Instrutor responsável">{responsible ?? empty}</Field>
           </dl>
           <DeleteStudent student={s} />
         </TabsContent>

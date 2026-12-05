@@ -184,7 +184,10 @@ function WorkoutView({ workout }: { workout: Workout }) {
           </Button>
         }
       />
-      <p className="min-h-5 text-sm text-muted-foreground">{student.data?.name}</p>
+      <p className="min-h-5 text-sm text-muted-foreground">
+        {student.data?.name}
+        {workout.instructorName && ` · Instrutor: ${workout.instructorName}`}
+      </p>
 
       <section className="flex flex-col gap-2">
         <h2 className="text-base font-semibold">Exercícios</h2>

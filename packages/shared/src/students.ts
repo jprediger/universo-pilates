@@ -49,6 +49,8 @@ export const studentInputSchema = z.object({
   notes: longText,
   // Sensitive (LGPD): never logged, never in list responses.
   healthNotes: longText,
+  // An instructor of the studio; empty (form "Nenhum") becomes null.
+  responsibleInstructorId: z.union([z.literal('').transform(() => null), z.null(), z.uuid()]),
 });
 export type StudentInput = z.input<typeof studentInputSchema>;
 export type StudentData = z.output<typeof studentInputSchema>;
@@ -73,5 +75,11 @@ export const studentSchema = z.object({
   birthDate: z.string().nullable(),
   notes: z.string(),
   healthNotes: z.string(),
+  responsibleInstructorId: z.uuid().nullable(),
 });
 export type Student = z.infer<typeof studentSchema>;
+
+export const instructorSchema = z.object({ id: z.uuid(), name: z.string() });
+export type Instructor = z.infer<typeof instructorSchema>;
+/** GET /instructors: the studio's instructors, by name. */
+export const instructorListResponseSchema = z.array(instructorSchema);

@@ -9,6 +9,7 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { type Db, escapeLike } from '../db';
 import { notFound } from '../errors';
+import { checkInstructor } from '../instructors/routes';
 import { students } from '../schema';
 
 export interface StudentOptions {
@@ -24,6 +25,7 @@ const detailColumns = {
   birthDate: students.birthDate,
   notes: students.notes,
   healthNotes: students.healthNotes,
+  responsibleInstructorId: students.responsibleInstructorId,
 };
 
 /** Student routes; register inside the authenticated scope. Other studios' students are 404. */
@@ -69,6 +71,7 @@ export const studentRoutes: FastifyPluginAsyncZod<StudentOptions> = async (app, 
     '/students',
     { schema: { body: studentInputSchema, response: { 201: studentSchema } } },
     async (request, reply) => {
+      await checkInstructor(db, request.body.responsibleInstructorId, request.studioId);
       const [row] = await db
         .insert(students)
         .values({ ...request.body, studioId: request.studioId })
@@ -84,6 +87,7 @@ export const studentRoutes: FastifyPluginAsyncZod<StudentOptions> = async (app, 
     '/students/:id',
     { schema: { params: idParams, body: studentInputSchema, response: { 200: studentSchema } } },
     async (request) => {
+      await checkInstructor(db, request.body.responsibleInstructorId, request.studioId);
       const [row] = await db
         .update(students)
         .set({ ...request.body, updatedAt: new Date() })

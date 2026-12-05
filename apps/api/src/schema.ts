@@ -95,6 +95,7 @@ export const students = pgTable(
     notes: text().notNull().default(''),
     // Sensitive (LGPD): never logged, never in list responses.
     healthNotes: text().notNull().default(''),
+    responsibleInstructorId: uuid().references(() => instructors.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
@@ -112,6 +113,8 @@ export const workouts = pgTable(
       .notNull()
       .references(() => students.id, { onDelete: 'cascade' }),
     createdBy: uuid().references(() => instructors.id, { onDelete: 'set null' }),
+    // Who conducted the class (may differ from who built the workout).
+    instructorId: uuid().references(() => instructors.id, { onDelete: 'set null' }),
     // The class date; the student's current workout is the one with the latest date.
     date: date().notNull(),
     notes: text().notNull().default(''),

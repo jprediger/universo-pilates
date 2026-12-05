@@ -53,9 +53,11 @@ categories          id, slug ('stretching' | 'strength'), name (pt-BR label)
 exercises           id, studio_id → studios, name, description,
                     photo_key, video_key, poster_key (all nullable), archived_at, updated_at
 exercise_categories exercise_id → exercises (cascade), category_id → categories; PK (both)
-students            id, studio_id → studios, name, phone, birth_date, notes, health_notes, updated_at
+students            id, studio_id → studios, name, phone, birth_date, notes, health_notes,
+                    responsible_instructor_id → instructors (set null), updated_at
 workouts            id, studio_id → studios, student_id → students (cascade),
-                    created_by → instructors (set null), date (class date, not null),
+                    created_by → instructors (set null), instructor_id → instructors (set null,
+                    who conducted the class), date (class date, not null),
                     notes, created_at, updated_at
 workout_exercises   workout_id → workouts (cascade), position, exercise_id → exercises (restrict);
                     PK (workout_id, position)
@@ -76,6 +78,7 @@ All routes under `/api`. JSON only, except uploads (multipart). Every route exce
 | POST | `/auth/logout` | |
 | GET | `/auth/me` | instructor + studio name |
 | GET | `/categories` | |
+| GET | `/instructors` | studio's instructors (id, name), for the pickers |
 | GET | `/exercises?q=&category=` | studio's, not archived |
 | GET | `/exercises/:id` | |
 | POST | `/exercises` | |
@@ -88,7 +91,7 @@ All routes under `/api`. JSON only, except uploads (multipart). Every route exce
 | GET/PATCH/DELETE | `/students/:id` | |
 | POST | `/students` | |
 | GET | `/students/:id/workouts` | latest `date` first (then `created_at`), with date, notes, exercise count and the first 4 exercise names |
-| POST | `/students/:id/workouts` | `{ date, notes, exerciseIds[] }` |
+| POST | `/students/:id/workouts` | `{ date, instructorId, notes, exerciseIds[] }` |
 | GET/PATCH/DELETE | `/workouts/:id` | GET includes exercises in order |
 | POST | `/workouts/:id/duplicate` | `{ studentId }`; keeps the source's date |
 
@@ -386,6 +389,14 @@ Notes:
 - `navigator.vibrate` does nothing on iOS Safari; Capacitor Haptics will cover it.
 - POP always slides back, even right after a tab switch (Android back from `/alunos/1` to `/exercicios` slides instead of fading).
 - The page-header back button, when the page was opened directly (no history), now replaces the entry with the fallback instead of pushing it.
+
+---
+
+## Instructors on students and workouts
+
+- [x] Student: optional "Instrutor responsável" (studio instructor), in the form and the *Dados* tab.
+- [x] Workout: required "Instrutor da aula", defaulting to the logged-in instructor ("Novo treino" doesn't copy it); shown on the Treinos cards and the workout detail. Duplicating keeps it. Migration `0006_instructors` backfills it from `created_by`.
+- [x] Both ids must be an instructor of the studio (400 otherwise). A removed instructor leaves them null.
 
 ---
 

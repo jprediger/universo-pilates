@@ -16,6 +16,8 @@ export const workoutDateSchema = z.iso
  */
 export const workoutInputSchema = z.object({
   date: workoutDateSchema,
+  /** Who conducts the class: an instructor of the studio. */
+  instructorId: z.uuid('Informe o instrutor.'),
   notes: z.string().trim().max(4000, 'Texto longo demais.'),
   exerciseIds: z
     .array(z.uuid())
@@ -35,6 +37,8 @@ export const workoutSummarySchema = z.object({
   /** The first few exercise names, in order (see `exerciseCount` for the total). */
   exerciseNames: z.array(z.string()),
   notes: z.string(),
+  /** Null for workouts without one or whose instructor was removed. */
+  instructorName: z.string().nullable(),
 });
 export type WorkoutSummary = z.infer<typeof workoutSummarySchema>;
 /** Latest class date first (then newest created): the first item is the current workout. */
@@ -57,6 +61,8 @@ export const workoutSchema = z.object({
   studentId: z.uuid(),
   date: z.iso.date(),
   notes: z.string(),
+  instructorId: z.uuid().nullable(),
+  instructorName: z.string().nullable(),
   createdAt: z.iso.datetime({ offset: true }),
   exercises: z.array(workoutExerciseSchema),
 });

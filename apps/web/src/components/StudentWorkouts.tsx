@@ -48,6 +48,11 @@ function WorkoutCard({
             {workout.exerciseNames.join(' · ')}
             {more > 0 && <span className="text-muted-foreground"> +{more}</span>}
           </span>
+          {workout.instructorName && (
+            <span className="truncate text-sm text-muted-foreground">
+              Instrutor: {workout.instructorName}
+            </span>
+          )}
           {current && workout.notes && (
             <span className="truncate text-sm text-muted-foreground italic">{workout.notes}</span>
           )}

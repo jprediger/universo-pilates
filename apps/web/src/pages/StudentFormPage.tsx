@@ -14,7 +14,9 @@ import { QueryError } from '@/components/QueryError';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useInstructors } from '@/lib/instructors';
 import { maskPhone, saveStudent, studentsKey, useStudent } from '@/lib/students';
 
 const emptyStudent: StudentInput = {
@@ -23,6 +25,7 @@ const emptyStudent: StudentInput = {
   birthDate: '',
   notes: '',
   healthNotes: '',
+  responsibleInstructorId: '',
 };
 
 function FieldError({ id, message }: { id: string; message?: string }) {
@@ -37,6 +40,7 @@ function StudentForm({ student }: { student?: Student }) {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
+  const instructors = useInstructors();
   const form = useForm<StudentInput, unknown, StudentData>({
     resolver: zodResolver(studentInputSchema),
     defaultValues: student
@@ -46,6 +50,7 @@ function StudentForm({ student }: { student?: Student }) {
           birthDate: student.birthDate ?? '',
           notes: student.notes,
           healthNotes: student.healthNotes,
+          responsibleInstructorId: student.responsibleInstructorId ?? '',
         }
       : emptyStudent,
   });
@@ -125,6 +130,26 @@ function StudentForm({ student }: { student?: Student }) {
           {...form.register('birthDate')}
         />
         <FieldError id="birthDate-error" message={errors.birthDate?.message} />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="responsibleInstructorId">Instrutor responsável</Label>
+        <NativeSelect
+          id="responsibleInstructorId"
+          {...invalid('responsibleInstructorId')}
+          {...form.register('responsibleInstructorId')}
+        >
+          <option value="">Nenhum</option>
+          {instructors.data?.map((i) => (
+            <option key={i.id} value={i.id}>
+              {i.name}
+            </option>
+          ))}
+        </NativeSelect>
+        <FieldError
+          id="responsibleInstructorId-error"
+          message={errors.responsibleInstructorId?.message}
+        />
       </div>
 
       <div className="flex flex-col gap-2">
