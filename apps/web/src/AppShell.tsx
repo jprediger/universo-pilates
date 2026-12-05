@@ -6,13 +6,13 @@ import logoIcon from '@/assets/logo-icon.png';
 import { HeaderSlot } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { logout, useMe } from '@/lib/auth';
 import { topBarHidden } from '@/lib/navMotion';
 import { cn } from '@/lib/utils';
@@ -67,29 +67,25 @@ function ProfileMenu() {
   }
 
   return (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="ml-auto" aria-label="Perfil">
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" className="-mr-3 ml-auto" aria-label="Perfil">
           <CircleUser className="size-6" aria-hidden />
         </Button>
-      </SheetTrigger>
-      <SheetContent side="bottom" className="pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <SheetHeader>
-          <SheetTitle>{me?.name}</SheetTitle>
-          <SheetDescription>
-            {me?.studioName}
-            <br />
-            {me?.email}
-          </SheetDescription>
-        </SheetHeader>
-        <div className="px-4">
-          <Button variant="outline" className="w-full" onClick={handleLogout} disabled={leaving}>
-            <LogOut aria-hidden />
-            Sair
-          </Button>
-        </div>
-      </SheetContent>
-    </Sheet>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-56">
+        <DropdownMenuLabel className="flex flex-col gap-0.5">
+          <span>{me?.name}</span>
+          <span className="font-normal text-muted-foreground">{me?.studioName}</span>
+          <span className="font-normal text-muted-foreground">{me?.email}</span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={handleLogout} disabled={leaving}>
+          <LogOut aria-hidden />
+          Sair
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

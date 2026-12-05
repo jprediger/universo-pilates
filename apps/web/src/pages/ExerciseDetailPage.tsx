@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { APPARATUS_LABELS } from '@universo/shared';
 import { Archive, Pencil } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useNavigate, useParams, useViewTransitionState } from 'react-router';
 import { toast } from 'sonner';
+import { ActionsMenu } from '@/components/ActionsMenu';
 import { ExerciseImage, ExerciseVideo } from '@/components/ExerciseMedia';
 import { PageHeader } from '@/components/PageHeader';
 import { QueryError } from '@/components/QueryError';
@@ -15,9 +17,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { archiveExercise, exercisesKey, useExercise } from '@/lib/exercises';
 import { cn } from '@/lib/utils';
 import { tick } from '@/platform/haptics';
@@ -28,6 +29,7 @@ export function ExerciseDetailPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   // Coming from (or going back to) the library grid: the tapped thumbnail morphs into the photo.
+  const [archiving, setArchiving] = useState(false);
   const morphing = useViewTransitionState('/exercicios');
   const photoClass = cn(
     'aspect-[4/3] w-full rounded-xl',
@@ -63,7 +65,26 @@ export function ExerciseDetailPage() {
   const e = exercise.data;
   return (
     <article className="flex flex-col gap-4">
-      <PageHeader title={e.name} fallback="/exercicios" />
+      <PageHeader
+        title={e.name}
+        fallback="/exercicios"
+        action={
+          !e.archived && (
+            <ActionsMenu>
+              <DropdownMenuItem asChild>
+                <Link viewTransition to={`/exercicios/${e.id}/editar`}>
+                  <Pencil aria-hidden />
+                  Editar
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onSelect={() => setArchiving(true)}>
+                <Archive aria-hidden />
+                Arquivar
+              </DropdownMenuItem>
+            </ActionsMenu>
+          )
+        }
+      />
 
       <ExerciseImage photoKey={e.photoKey} variant="display" className={photoClass} />
 
@@ -95,45 +116,29 @@ export function ExerciseDetailPage() {
         </section>
       )}
 
-      {!e.archived ? (
-        <div className="mt-2 grid grid-cols-2 gap-3">
-          <Button variant="outline" asChild>
-            <Link viewTransition to={`/exercicios/${e.id}/editar`}>
-              <Pencil aria-hidden />
-              Editar
-            </Link>
-          </Button>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="outline" className="text-destructive">
-                <Archive aria-hidden />
-                Arquivar
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Arquivar exercício?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  “{e.name}” sai da biblioteca, mas continua aparecendo nos treinos que já o usam.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                <AlertDialogAction
-                  variant="destructive"
-                  disabled={archive.isPending}
-                  onClick={() => {
-                    tick();
-                    archive.mutate();
-                  }}
-                >
-                  Arquivar
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
-      ) : null}
+      <AlertDialog open={archiving} onOpenChange={setArchiving}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Arquivar exercício?</AlertDialogTitle>
+            <AlertDialogDescription>
+              “{e.name}” sai da biblioteca, mas continua aparecendo nos treinos que já o usam.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={archive.isPending}
+              onClick={() => {
+                tick();
+                archive.mutate();
+              }}
+            >
+              Arquivar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </article>
   );
 }

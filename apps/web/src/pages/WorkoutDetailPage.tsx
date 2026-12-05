@@ -4,6 +4,7 @@ import { ChevronRight, Copy, Pencil, Search, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
+import { ActionsMenu } from '@/components/ActionsMenu';
 import { ExerciseImage } from '@/components/ExerciseMedia';
 import { PageHeader } from '@/components/PageHeader';
 import { QueryError } from '@/components/QueryError';
@@ -16,9 +17,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import {
   Sheet,
@@ -26,7 +26,6 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
 } from '@/components/ui/sheet';
 import { useStudent, useStudents } from '@/lib/students';
 import { useDebounced } from '@/lib/utils';
@@ -39,10 +38,12 @@ import {
 } from '@/lib/workouts';
 import { tick } from '@/platform/haptics';
 
+type DialogState = { open: boolean; onOpenChange: (open: boolean) => void };
+
 const studentTab = (studentId: string) => `/alunos/${studentId}?aba=treinos`;
 
 /** Pick another student of the studio and copy the workout to them. */
-function DuplicateWorkout({ workout }: { workout: Workout }) {
+function DuplicateWorkout({ workout, ...dialog }: { workout: Workout } & DialogState) {
   const [search, setSearch] = useState('');
   const students = useStudents(useDebounced(search.trim()));
   const queryClient = useQueryClient();
@@ -60,13 +61,7 @@ function DuplicateWorkout({ workout }: { workout: Workout }) {
   const others = students.data?.filter((s) => s.id !== workout.studentId);
 
   return (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button variant="outline">
-          <Copy aria-hidden />
-          Duplicar
-        </Button>
-      </SheetTrigger>
+    <Sheet {...dialog}>
       <SheetContent side="bottom" className="h-[80dvh] gap-0 rounded-t-2xl">
         <SheetHeader>
           <SheetTitle>Duplicar para outro aluno</SheetTitle>
@@ -121,7 +116,7 @@ function DuplicateWorkout({ workout }: { workout: Workout }) {
   );
 }
 
-function DeleteWorkout({ workout }: { workout: Workout }) {
+function DeleteWorkout({ workout, ...dialog }: { workout: Workout } & DialogState) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const remove = useMutation({
@@ -136,13 +131,7 @@ function DeleteWorkout({ workout }: { workout: Workout }) {
   });
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="outline" className="text-destructive">
-          <Trash2 aria-hidden />
-          Excluir treino
-        </Button>
-      </AlertDialogTrigger>
+    <AlertDialog {...dialog}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Excluir treino?</AlertDialogTitle>
@@ -171,17 +160,33 @@ function DeleteWorkout({ workout }: { workout: Workout }) {
 
 function WorkoutView({ workout }: { workout: Workout }) {
   const student = useStudent(workout.studentId);
+  const [dialog, setDialog] = useState<'duplicate' | 'delete' | null>(null);
+  const dialogState = (name: 'duplicate' | 'delete') => ({
+    open: dialog === name,
+    onOpenChange: (open: boolean) => setDialog(open ? name : null),
+  });
   return (
     <article className="flex flex-col gap-5">
       <PageHeader
         title={`Treino de ${formatWorkoutDate(workout.date)}`}
         fallback={studentTab(workout.studentId)}
         action={
-          <Button variant="ghost" size="icon" className="-mr-3" asChild>
-            <Link viewTransition to={`/treinos/${workout.id}/editar`} aria-label="Editar treino">
-              <Pencil aria-hidden className="size-5" />
-            </Link>
-          </Button>
+          <ActionsMenu>
+            <DropdownMenuItem asChild>
+              <Link viewTransition to={`/treinos/${workout.id}/editar`}>
+                <Pencil aria-hidden />
+                Editar
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setDialog('duplicate')}>
+              <Copy aria-hidden />
+              Duplicar para outro aluno
+            </DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onSelect={() => setDialog('delete')}>
+              <Trash2 aria-hidden />
+              Excluir treino
+            </DropdownMenuItem>
+          </ActionsMenu>
         }
       />
       <p className="min-h-5 text-sm text-muted-foreground">
@@ -227,16 +232,8 @@ function WorkoutView({ workout }: { workout: Workout }) {
         )}
       </section>
 
-      <div className="grid grid-cols-2 gap-3">
-        <Button variant="outline" asChild>
-          <Link viewTransition to={`/treinos/${workout.id}/editar`}>
-            <Pencil aria-hidden />
-            Editar
-          </Link>
-        </Button>
-        <DuplicateWorkout workout={workout} />
-      </div>
-      <DeleteWorkout workout={workout} />
+      <DuplicateWorkout workout={workout} {...dialogState('duplicate')} />
+      <DeleteWorkout workout={workout} {...dialogState('delete')} />
     </article>
   );
 }

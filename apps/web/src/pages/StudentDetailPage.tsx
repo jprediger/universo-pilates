@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Student } from '@universo/shared';
 import { MessageCircle, Pencil, Phone, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
+import { ActionsMenu } from '@/components/ActionsMenu';
 import { PageHeader } from '@/components/PageHeader';
 import { QueryError } from '@/components/QueryError';
 import { StudentWorkouts } from '@/components/StudentWorkouts';
@@ -15,9 +17,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useInstructors } from '@/lib/instructors';
 import {
@@ -50,7 +52,14 @@ function age(birthDate: string) {
 
 const empty = <span className="text-muted-foreground">Não informado</span>;
 
-function DeleteStudent({ student }: { student: Student }) {
+function DeleteStudent({
+  student,
+  ...dialog
+}: {
+  student: Student;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const remove = useMutation({
@@ -65,13 +74,7 @@ function DeleteStudent({ student }: { student: Student }) {
   });
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="outline" className="text-destructive">
-          <Trash2 aria-hidden />
-          Excluir aluno
-        </Button>
-      </AlertDialogTrigger>
+    <AlertDialog {...dialog}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Excluir aluno?</AlertDialogTitle>
@@ -105,6 +108,7 @@ export function StudentDetailPage() {
   // The open tab lives in the URL, so coming back to the student keeps it.
   const [params, setParams] = useSearchParams();
   const tab = TABS.find((t) => t === params.get('aba')) ?? 'dados';
+  const [deleting, setDeleting] = useState(false);
 
   if (student.isPending) {
     return (
@@ -131,11 +135,18 @@ export function StudentDetailPage() {
         title={s.name}
         fallback="/alunos"
         action={
-          <Button variant="ghost" size="icon" className="-mr-3" asChild>
-            <Link viewTransition to={`/alunos/${s.id}/editar`} aria-label="Editar aluno">
-              <Pencil aria-hidden className="size-5" />
-            </Link>
-          </Button>
+          <ActionsMenu>
+            <DropdownMenuItem asChild>
+              <Link viewTransition to={`/alunos/${s.id}/editar`}>
+                <Pencil aria-hidden />
+                Editar
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+              <Trash2 aria-hidden />
+              Excluir aluno
+            </DropdownMenuItem>
+          </ActionsMenu>
         }
       />
 
@@ -184,7 +195,6 @@ export function StudentDetailPage() {
             </Field>
             <Field label="Instrutor responsável">{responsible ?? empty}</Field>
           </dl>
-          <DeleteStudent student={s} />
         </TabsContent>
 
         <TabsContent value="observacoes" className="pt-2">
@@ -206,6 +216,7 @@ export function StudentDetailPage() {
           <StudentWorkouts studentId={s.id} />
         </TabsContent>
       </Tabs>
+      <DeleteStudent student={s} open={deleting} onOpenChange={setDeleting} />
     </article>
   );
 }
