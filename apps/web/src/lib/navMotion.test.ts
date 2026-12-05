@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { navDirection, trackNavDirection } from './navMotion';
+import { navDirection, topBarHidden, trackNavDirection } from './navMotion';
 
 const nav = (from: string, to: string, action: 'PUSH' | 'POP' | 'REPLACE' = 'PUSH') =>
   navDirection({ from, to, action, browserAnimated: false });
@@ -71,5 +71,22 @@ describe('trackNavDirection', () => {
     expect(root.dataset.nav).toBe('back');
     notify(at('/exercicios', 'REPLACE', '?q=roll'));
     expect(root.dataset.nav).toBe('tab');
+  });
+});
+
+describe('topBarHidden', () => {
+  it('always shows the bar near the top', () => {
+    expect(topBarHidden(200, 40)).toBe(false);
+    expect(topBarHidden(0, 56)).toBe(false);
+  });
+
+  it('hides on scroll down and shows on scroll up', () => {
+    expect(topBarHidden(100, 200)).toBe(true);
+    expect(topBarHidden(300, 200)).toBe(false);
+  });
+
+  it('ignores tiny moves', () => {
+    expect(topBarHidden(200, 205)).toBeUndefined();
+    expect(topBarHidden(200, 195)).toBeUndefined();
   });
 });

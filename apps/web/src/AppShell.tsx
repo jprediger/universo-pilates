@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { CircleUser, Dumbbell, LogOut, Users } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
 import logoIcon from '@/assets/logo-icon.png';
 import { HeaderSlot } from '@/components/PageHeader';
@@ -14,6 +14,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { logout, useMe } from '@/lib/auth';
+import { topBarHidden } from '@/lib/navMotion';
 import { cn } from '@/lib/utils';
 
 const tabs = [
@@ -30,6 +31,26 @@ const tabs = [
 
 const sideInsets =
   'pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]';
+
+function useTopBarHidden() {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let lastY = window.scrollY;
+    function onScroll() {
+      const { scrollHeight } = document.documentElement;
+      // Clamped so iOS rubber-banding past the bottom doesn't read as an upward scroll.
+      const y = Math.min(window.scrollY, scrollHeight - window.innerHeight);
+      const next = topBarHidden(lastY, y);
+      if (next !== undefined) {
+        lastY = y;
+        setHidden(next);
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return hidden;
+}
 
 function ProfileMenu() {
   const { data: me } = useMe();
@@ -75,6 +96,7 @@ function ProfileMenu() {
 export function AppShell() {
   const { pathname } = useLocation();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const hidden = useTopBarHidden();
   const active = (prefix: string | undefined) =>
     prefix !== undefined && (pathname === prefix || pathname.startsWith(`${prefix}/`));
   const current = tabs.find(({ to, also }) => active(to) || active(also))?.to;
@@ -88,7 +110,11 @@ export function AppShell() {
       {/* New pages open at the top; back/forward restores the previous position. */}
       <ScrollRestoration />
       {/* Sub-pages portal a PageHeader into the slot, which hides the brand bar (CSS, no flash). */}
-      <header className="vt-app-header group sticky top-0 z-10 border-b bg-card pt-[env(safe-area-inset-top)]">
+      {/* Slides away while scrolling down; comes back blurred-in on scroll up or keyboard focus. */}
+      <header
+        data-hidden={hidden || undefined}
+        className="vt-app-header group sticky top-0 z-10 bg-background pt-[env(safe-area-inset-top)] transition-[translate,opacity,filter] duration-300 ease-out motion-reduce:transition-none data-hidden:not-focus-within:-translate-y-full data-hidden:not-focus-within:opacity-0 data-hidden:not-focus-within:blur-sm"
+      >
         <div
           className={cn(
             'flex h-14 items-center gap-2 group-has-[[data-page-header]]:hidden',
