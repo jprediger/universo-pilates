@@ -23,21 +23,36 @@ if (mark === source) {
   throw new Error(`No fills recolored in ${SOURCE}`);
 }
 
-/** A full-bleed square of the brand green with the mark centered, its longer side at `ratio`. */
-async function icon(file: string, size: number, ratio: number): Promise<void> {
+/**
+ * A square of the brand green with the mark centered, its longer side at `ratio`.
+ * `rounded` cuts transparent rounded corners; leave it off where the platform applies its own mask.
+ */
+async function icon(file: string, size: number, ratio: number, rounded = false): Promise<void> {
   const inner = Math.round(size * ratio);
   const resized = await sharp(Buffer.from(mark), { density: 1200 })
     .resize(inner, inner, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .toBuffer();
   await sharp({ create: { width: size, height: size, channels: 4, background: BACKGROUND } })
-    .composite([{ input: resized, gravity: 'center' }])
+    .composite([
+      { input: resized, gravity: 'center' },
+      ...(rounded ? [{ input: roundedMask(size), blend: 'dest-in' as const }] : []),
+    ])
     .png()
     .toFile(`${OUT}${file}`);
 }
 
-await icon('pwa-192.png', 192, 0.6);
-await icon('pwa-512.png', 512, 0.6);
+function roundedMask(size: number): Buffer {
+  const r = Math.round(size * 0.22);
+  return Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${r}"/></svg>`,
+  );
+}
+
+// Browser tab and desktop installs show these as-is, so they carry their own rounded corners.
+await icon('pwa-192.png', 192, 0.6, true);
+await icon('pwa-512.png', 512, 0.6, true);
 // Maskable: the mark must stay inside the 80% safe-zone circle (a 50% square fits).
 await icon('pwa-maskable-512.png', 512, 0.5);
+// iOS rounds the touch icon itself and fills transparency with black, so it stays full-bleed.
 await icon('apple-touch-icon.png', 180, 0.6);
-await icon('favicon.png', 48, 0.7);
+await icon('favicon.png', 48, 0.7, true);
