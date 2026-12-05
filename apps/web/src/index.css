@@ -15,9 +15,12 @@
   --primary-foreground: #ffffff;
   --secondary: #ced4c4;
   --secondary-foreground: #1a2b20;
-  --muted: #efebe1;
+  --muted: #f4f4f4;
   --muted-foreground: #4a5a4e;
   --nav-inactive: #737370;
+  /* Loading skeletons: neutral gray, not the warm --muted. */
+  --skeleton: #ebebeb;
+  --skeleton-shine: #f7f7f7;
   --accent: #ced4c4;
   --accent-foreground: #1a2b20;
   --destructive: #b42318;
@@ -42,6 +45,8 @@
   --muted: #232321;
   --muted-foreground: #a8a69f;
   --nav-inactive: #8f8e88;
+  --skeleton: #262625;
+  --skeleton-shine: #333331;
   --accent: #2b302a;
   --accent-foreground: #ecebe6;
   --destructive: #f97066;
@@ -142,6 +147,23 @@
     1.001,
     1
   );
+}
+
+/* Loading placeholder: gray block with a light band sweeping left to right. */
+@utility skeleton {
+  background:
+    linear-gradient(100deg, var(--skeleton) 30%, var(--skeleton-shine) 50%, var(--skeleton) 70%) 0 0
+    / 200% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+/* 150% → -50% keeps the band fully off-box at both ends, so the loop has no visible jump. */
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
 }
 
 @layer components {

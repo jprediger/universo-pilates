@@ -458,7 +458,7 @@ function WorkoutBuilder({
   );
 }
 
-const loading = <div className="h-64 animate-pulse rounded-xl bg-muted" />;
+const loading = <div className="h-64 skeleton rounded-xl" />;
 
 /** New workout: a copy of the student's latest one. */
 function NewWorkout({ studentId }: { studentId: string }) {

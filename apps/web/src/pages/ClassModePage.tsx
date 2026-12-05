@@ -201,8 +201,8 @@ export function ClassModePage() {
     return (
       <main className={screen}>
         <div className="h-13" />
-        <div className="aspect-[4/3] w-full animate-pulse bg-muted" />
-        <div className="m-4 h-8 w-2/3 animate-pulse rounded-md bg-muted" />
+        <div className="aspect-[4/3] w-full skeleton" />
+        <div className="m-4 h-8 w-2/3 skeleton rounded-md" />
       </main>
     );
   }

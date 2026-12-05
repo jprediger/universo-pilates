@@ -114,7 +114,7 @@ export function StudentDetailPage() {
     return (
       <div className="flex flex-col gap-4">
         <PageHeader fallback="/alunos" />
-        <div className="h-48 animate-pulse rounded-xl bg-muted" />
+        <div className="h-48 skeleton rounded-xl" />
       </div>
     );
   }

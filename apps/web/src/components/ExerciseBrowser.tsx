@@ -227,7 +227,7 @@ export function ExerciseGrid({
       {exercises.isPending
         ? Array.from({ length: 6 }, (_, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: static loading placeholders
-            <li key={i} className="aspect-[4/5] animate-pulse rounded-xl bg-muted" />
+            <li key={i} className="aspect-[4/5] skeleton rounded-xl" />
           ))
         : exercises.data.map((exercise, index) => (
             <li

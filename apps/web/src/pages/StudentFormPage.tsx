@@ -186,7 +186,7 @@ function StudentForm({ student }: { student?: Student }) {
 function EditStudent({ id }: { id: string }) {
   const student = useStudent(id);
   if (student.isPending) {
-    return <div className="h-64 animate-pulse rounded-xl bg-muted" />;
+    return <div className="h-64 skeleton rounded-xl" />;
   }
   if (student.isError) {
     return <QueryError error={student.error} onRetry={() => student.refetch()} />;

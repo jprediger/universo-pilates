@@ -315,7 +315,7 @@ function ExerciseForm({ exercise }: { exercise?: Exercise }) {
 function EditExercise({ id }: { id: string }) {
   const exercise = useExercise(id);
   if (exercise.isPending) {
-    return <div className="h-64 animate-pulse rounded-xl bg-muted" />;
+    return <div className="h-64 skeleton rounded-xl" />;
   }
   if (exercise.isError) {
     return <QueryError error={exercise.error} onRetry={() => exercise.refetch()} />;

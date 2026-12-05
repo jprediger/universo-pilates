@@ -71,7 +71,7 @@ Reach for `src/components/ui/` (shadcn, style `new-york`) first; add new ones wi
 - **Row lists:** `ul`/`ol` with `flex flex-col divide-y overflow-hidden rounded-xl border bg-card`. Each row is a `Link` or `button` with `min-h-14`/`min-h-16`, `px-4 py-2`, `hover:bg-accent focus-visible:bg-accent active:bg-accent`, `outline-none`, and a trailing `ChevronRight` when it navigates.
 - **Cards:** `rounded-xl border bg-card`; tappable cards scale down on press (`active:scale-[0.97]`, see `exerciseCardClass`).
 - **Chips:** `rounded-full px-3 py-1 text-xs font-medium` (`bg-primary` for the apparatus, `bg-secondary` for categories, `border` for a status like Arquivado). Removable active filters are 44px-tall primary chips with an `X`.
-- **Loading:** skeletons with `animate-pulse bg-muted` in the shape and size of the content, never spinners. Items that replace a skeleton rise in with `entranceClass` + `entranceDelay(index)`; items shown from cache don't animate.
+- **Loading:** skeletons with the `skeleton` utility (`index.css`: gray `--skeleton`, a shade darker than `--muted` so it reads on cards, with a `--skeleton-shine` band sweeping across) in the shape and size of the content, never spinners or `animate-pulse`. Items that replace a skeleton rise in with `entranceClass` + `entranceDelay(index)`; items shown from cache don't animate.
 - **Empty:** `p` with `py-6`/`py-8 text-center text-muted-foreground`; distinguish "nothing found" (search active) from "nothing created yet".
 - **Errors:** `QueryError` for queries; `toast.error(error.message)` for mutations (API messages are already pt-BR).
 

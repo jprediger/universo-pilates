@@ -49,7 +49,7 @@ export function ExerciseDetailPage() {
     return (
       <div className="flex flex-col gap-4">
         <PageHeader fallback="/exercicios" />
-        <div className={cn(photoClass, 'animate-pulse bg-muted')} />
+        <div className={cn(photoClass, 'skeleton')} />
       </div>
     );
   }

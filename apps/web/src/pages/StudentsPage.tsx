@@ -66,7 +66,7 @@ export function StudentsPage() {
           {students.isPending
             ? Array.from({ length: 5 }, (_, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: static loading placeholders
-                <li key={i} className="h-16 animate-pulse bg-muted" />
+                <li key={i} className="h-16 skeleton" />
               ))
             : students.data.map((student, index) => (
                 <li

@@ -97,7 +97,7 @@ export function StudentWorkouts({ studentId }: { studentId: string }) {
   );
 
   if (workouts.isPending) {
-    return <div className="h-40 animate-pulse rounded-xl bg-muted" />;
+    return <div className="h-40 skeleton rounded-xl" />;
   }
   if (workouts.isError) {
     return <QueryError error={workouts.error} onRetry={() => workouts.refetch()} />;

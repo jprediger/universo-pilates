@@ -93,7 +93,7 @@ function DuplicateWorkout({ workout, ...dialog }: { workout: Workout } & DialogS
               {students.isPending
                 ? Array.from({ length: 3 }, (_, i) => (
                     // biome-ignore lint/suspicious/noArrayIndexKey: static loading placeholders
-                    <li key={i} className="h-14 animate-pulse bg-muted" />
+                    <li key={i} className="h-14 skeleton" />
                   ))
                 : others?.map((student) => (
                     <li key={student.id}>
@@ -246,7 +246,7 @@ export function WorkoutDetailPage() {
     return (
       <div className="flex flex-col gap-4">
         <PageHeader fallback="/alunos" />
-        <div className="h-64 animate-pulse rounded-xl bg-muted" />
+        <div className="h-64 skeleton rounded-xl" />
       </div>
     );
   }
