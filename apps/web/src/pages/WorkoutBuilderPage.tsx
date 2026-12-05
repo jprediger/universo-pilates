@@ -215,7 +215,7 @@ function ExercisePicker({
                   <ExerciseCardContent exercise={exercise} />
                   {added && (
                     <span className="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-card">
-                      <Check aria-hidden className="size-4" strokeWidth={3} />
+                      <Check aria-hidden className="size-4 stroke-3" />
                     </span>
                   )}
                 </button>

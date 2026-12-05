@@ -64,7 +64,7 @@ function ProfileMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="-mr-3 ml-auto" aria-label="Perfil">
-          <CircleUser className="size-6" aria-hidden />
+          <CircleUser className="profile-icon size-6" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-56">
@@ -140,7 +140,7 @@ export function AppShell() {
                 data-animate={selected.animate && to === current ? '' : undefined}
                 className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-nav-inactive transition-colors aria-[current=page]:text-primary"
               >
-                <Icon className={cn('size-6 stroke-[1.75]', anim)} aria-hidden />
+                <Icon className={cn('size-6', anim)} aria-hidden />
                 {label}
               </Link>
             </li>

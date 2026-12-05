@@ -88,6 +88,10 @@
     scroll-padding-top: calc(3.5rem + env(safe-area-inset-top));
     scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom));
   }
+  /* One stroke weight for every lucide icon; override with a `stroke-*` utility, not the strokeWidth prop. */
+  .lucide {
+    stroke-width: 1.75;
+  }
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }
@@ -280,6 +284,12 @@
       tab-bounce 700ms,
       tab-curl 900ms;
   }
+  /* Header profile icon: same bounce when its menu opens (Radix sets data-state=open), with a greeting tilt. */
+  [data-state="open"] > .profile-icon {
+    animation:
+      tab-bounce 700ms,
+      profile-tilt 900ms;
+  }
 }
 
 @keyframes tab-bounce {
@@ -298,6 +308,20 @@
 @keyframes tab-slide-in {
   from {
     translate: -6px 0;
+  }
+}
+/* A greeting tilt: the icon leans to one side, then springs back past rest and settles. */
+@keyframes profile-tilt {
+  0% {
+    rotate: 0deg;
+    animation-timing-function: var(--ease-pop);
+  }
+  25% {
+    rotate: -15deg;
+    animation-timing-function: var(--ease-spring);
+  }
+  100% {
+    rotate: 0deg;
   }
 }
 /* A biceps curl: the dumbbell swings up, then springs back past rest and settles. */

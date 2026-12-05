@@ -16,7 +16,7 @@ How the web app (`apps/web`) looks and behaves. Brand, palette, fonts and the pr
 - Dark theme follows the system (`platform/theme.ts` toggles `.dark`). Every new token needs a value in both blocks and WCAG AA contrast in both.
 - **Radius:** `--radius` is `0.75rem`. Cards, lists and skeletons use `rounded-xl`, bottom sheets `rounded-t-2xl`, the floating button `rounded-2xl`, chips `rounded-full`.
 - **Type:** DM Sans for body (`font-sans`, the default) and Fraunces for headings (`font-heading`, applied to `h1`–`h4` in `index.css`). Tab root title: `h1 text-xl font-semibold`; sub-page title: the `PageHeader` (`text-lg font-semibold`); section title: `h2 text-base font-semibold`; secondary text: `text-sm text-muted-foreground`.
-- **Icons:** `lucide-react` only. `size-5` in buttons and rows, `size-6` in bars; decorative icons get `aria-hidden`.
+- **Icons:** `lucide-react` only. `size-5` in buttons and rows, `size-6` in bars; decorative icons get `aria-hidden`. Stroke weight is 1.75 everywhere, set globally on `.lucide` in `index.css`; don't set it per icon. A deliberate exception uses a `stroke-*` class (e.g. `stroke-3` on the selected check), never the `strokeWidth` prop, which the global rule overrides.
 - **Spacing:** pages are a single column with `flex flex-col gap-4` (detail views `gap-5`); form fields `gap-5` between fields and `gap-2` inside a field.
 
 ## App shell
@@ -83,6 +83,7 @@ Reach for `src/components/ui/` (shadcn, style `new-york`) first; add new ones wi
 - Every in-app `Link`/`navigate` passes `viewTransition`. `lib/navMotion.ts` picks the animation (`forward`/`back` slide, `fade` between tab roots, `tab` for tab switches, `cover-up`/`cover-down` into class mode); `index.css` styles it. The exercise thumbnail morphs into the detail photo.
 - After deleting, navigate with `replace: true` so Back doesn't land on a page that no longer exists.
 - State worth keeping on Back (search, open tab) lives in the URL search params.
+- Icon motion: bottom nav tab icons play their animation on a tab switch (`data-animate`); the header profile icon plays the same bounce plus a greeting tilt when its menu opens (`data-state=open`). New bar icons follow the same pattern: `tab-bounce` plus one short motion that fits the icon, keyframes in `index.css`.
 - Easing curves (`--ease-native`, `--ease-pop`, `--ease-spring`) are in `index.css`. Every animation sits behind `prefers-reduced-motion: no-preference` or `motion-safe:`/`motion-reduce:`.
 
 ## Copy (pt-BR)
