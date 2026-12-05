@@ -319,7 +319,7 @@ Notes:
 ### Tasks
 
 - [x] `vite-plugin-pwa`: manifest (name, theme colors per scheme, `display: standalone`, portrait), service worker caching the app shell only (API and media stay network). Update prompt when a new version is deployed.
-- [x] Icons and favicon: generated from the owner's SVGs when they arrive (192, 512, maskable, apple-touch). Until then, from the reference image.
+- [x] Icons and favicon: generated from the SVG mark (192, 512, maskable, apple-touch).
 - [x] Accessibility pass: contrast (WCAG AA) in both themes, focus states, labels, tap targets.
 - [x] Lighthouse mobile run: performance, accessibility, best practices, PWA; fix the findings.
 - [x] Empty/loading/error states reviewed on every screen (skeletons, retry).
@@ -335,7 +335,7 @@ Implemented. Checked with `vite preview` in Chrome at 360px (light and dark): th
 
 Notes:
 
-- Icons: `pnpm --filter web icons` (`apps/web/scripts/generate-icons.ts`, sharp) crops the "U" from `docs/brand/logo-reference.png` onto the forest green. The source is low-res, so the 512px icons are soft; point the script at the owner's SVG when it arrives. The favicon is a PNG (no `.ico`).
+- Icons: `pnpm --filter web icons` (`apps/web/scripts/generate-icons.ts`, sharp) renders `docs/brand/logo-mark.svg` as the square app icon of the reference (white U, light sage leaf on forest green). The favicon is a PNG (no `.ico`).
 - Manifest `theme_color` is the light background; `<meta name="theme-color">` per color scheme in `index.html` must match `--background` in `index.css`.
 - Routes other than login and the students list are lazy-loaded (React Router `lazy`). The first load is about 195 kB gzip of JS (React, router, Query, Zod), down from 232 kB; dnd-kit is only in the workout builder chunk and Embla only in class mode.
 - Contrast: inactive tabs used `text-foreground/60` (3.8:1 in light) and now use `text-muted-foreground`; light `--muted-foreground` darkened to pass on `--accent` too; input borders darkened to 3:1 in both themes, light `--ring` set to the primary green, and the default focus outline is now the full ring color instead of 50%.

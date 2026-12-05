@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
+import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/button';
 import { isUnauthenticated, useMe } from '@/lib/auth';
 
@@ -8,7 +9,12 @@ export function RequireAuth() {
   const location = useLocation();
 
   if (me.isPending) {
-    return null;
+    // Startup splash: only the logo, while the session is checked.
+    return (
+      <main className="grid h-dvh place-items-center p-8">
+        <Logo className="w-full max-w-sm" />
+      </main>
+    );
   }
   if (me.isError) {
     if (isUnauthenticated(me.error)) {

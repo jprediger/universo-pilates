@@ -4,7 +4,7 @@ import { type LoginCredentials, type LoginInput, loginInputSchema } from '@unive
 import { useForm } from 'react-hook-form';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { toast } from 'sonner';
-import logoIcon from '@/assets/logo-icon.png';
+import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -43,10 +43,9 @@ export function LoginPage() {
   const { errors } = form.formState;
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-8 px-4 py-[max(2rem,env(safe-area-inset-top))]">
-      <div className="flex flex-col items-center gap-3">
-        <img src={logoIcon} alt="" className="size-24 rounded-2xl" />
-        <h1 className="text-2xl font-semibold tracking-wide text-primary">Universo Pilates</h1>
-      </div>
+      <h1 className="flex justify-center">
+        <Logo stacked className="w-56" />
+      </h1>
 
       <form
         noValidate
