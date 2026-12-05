@@ -75,7 +75,7 @@ function FilterSheet({ filters, search }: { filters: Filter[]; search: React.Rea
               type="button"
               variant="outline"
               size="icon"
-              className="relative size-11 shrink-0"
+              className="relative size-11 shrink-0 border-input"
               aria-label={active.length ? `Filtros (${active.length} ativos)` : 'Filtros'}
             >
               <SlidersHorizontal aria-hidden className="size-5" />
