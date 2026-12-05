@@ -71,21 +71,3 @@ export function trackNavDirection(router: ReturnType<typeof createBrowserRouter>
     browserAnimated = false;
   });
 }
-
-const BAR_HEIGHT = 56;
-// Ignores tiny moves (momentum tails, finger jitter) so the bar doesn't flicker.
-const SCROLL_JITTER = 8;
-
-/**
- * Whether the top bar should be hidden after scrolling from `lastY` to `y`: hidden while scrolling
- * down past it, shown on any upward scroll. `undefined` means the move was too small to count.
- */
-export function topBarHidden(lastY: number, y: number): boolean | undefined {
-  if (y <= BAR_HEIGHT) {
-    return false;
-  }
-  if (Math.abs(y - lastY) < SCROLL_JITTER) {
-    return undefined;
-  }
-  return y > lastY;
-}

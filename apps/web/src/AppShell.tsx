@@ -14,7 +14,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { logout, useMe } from '@/lib/auth';
-import { topBarHidden } from '@/lib/navMotion';
 import { cn } from '@/lib/utils';
 
 const tabs = [
@@ -32,20 +31,15 @@ const tabs = [
 const sideInsets =
   'pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]';
 
+// The page's top padding (main's py-4): past it, content would reach the top bar's area.
+const TOP_GAP = 16;
+
+/** The top bar only shows while the page sits at the top, where it has room above the content. */
 function useTopBarHidden() {
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
-    let lastY = window.scrollY;
-    function onScroll() {
-      const { scrollHeight } = document.documentElement;
-      // Clamped so iOS rubber-banding past the bottom doesn't read as an upward scroll.
-      const y = Math.min(window.scrollY, scrollHeight - window.innerHeight);
-      const next = topBarHidden(lastY, y);
-      if (next !== undefined) {
-        lastY = y;
-        setHidden(next);
-      }
-    }
+    const onScroll = () => setHidden(window.scrollY > TOP_GAP);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -106,10 +100,13 @@ export function AppShell() {
       {/* New pages open at the top; back/forward restores the previous position. */}
       <ScrollRestoration />
       {/* Sub-pages portal a PageHeader into the slot, which hides the brand bar (CSS, no flash). */}
-      {/* Slides away while scrolling down; comes back blurred-in on scroll up or keyboard focus. */}
+      {/*
+        No bar of its own: the logo and buttons sit in the page's top space and blur away once the
+        page scrolls past it, coming back only at the top (or on keyboard focus).
+      */}
       <header
         data-hidden={hidden || undefined}
-        className="vt-app-header group sticky top-0 z-10 bg-background pt-[env(safe-area-inset-top)] transition-[translate,opacity,filter] duration-300 ease-out motion-reduce:transition-none data-hidden:not-focus-within:-translate-y-full data-hidden:not-focus-within:opacity-0 data-hidden:not-focus-within:blur-sm"
+        className="vt-app-header group sticky top-0 z-10 pt-[env(safe-area-inset-top)] transition-[opacity,filter] duration-300 ease-out motion-reduce:transition-none data-hidden:not-focus-within:pointer-events-none data-hidden:not-focus-within:opacity-0 data-hidden:not-focus-within:blur-sm"
       >
         <div
           className={cn(

@@ -23,7 +23,7 @@ How the web app (`apps/web`) looks and behaves. Brand, palette, fonts and the pr
 
 `src/AppShell.tsx` wraps every logged-in page except class mode.
 
-- **Top bar** (sticky, hides on scroll down and comes back on scroll up): tab roots show the logo and the profile menu (a `DropdownMenu` with name, studio, e-mail and Sair). Sub-pages render `PageHeader` (`components/PageHeader.tsx`), which portals back button + title + optional `action` into the bar and hides the brand bar. Back goes back in history, or to `fallback` when the page was opened directly.
+- **Top bar** (no background; shown only while the page is at the top, it blurs away once the page scrolls past its top padding): tab roots show the logo and the profile menu (a `DropdownMenu` with name, studio, e-mail and Sair). Sub-pages render `PageHeader` (`components/PageHeader.tsx`), which portals back button + title + optional `action` into the bar and hides the brand bar. Back goes back in history, or to `fallback` when the page was opened directly.
 - **Bottom nav:** two tabs, Alunos and Exercícios. Workout pages (`/treinos/…`) keep Alunos active.
 - **Insets:** side padding and safe-area insets come from the shell (`sideInsets`); full-bleed UI (sheets, fixed buttons, class mode) adds `env(safe-area-inset-*)` itself.
 - **Brand:** `components/Logo.tsx` (`Logo`, `LogoMark`) draws the logo with theme colors; size it with a font size.
