@@ -17,6 +17,7 @@
   --secondary-foreground: #1a2b20;
   --muted: #efebe1;
   --muted-foreground: #4a5a4e;
+  --nav-inactive: #737370;
   --accent: #ced4c4;
   --accent-foreground: #1a2b20;
   --destructive: #b42318;
@@ -38,6 +39,7 @@
   --secondary-foreground: #ecebe6;
   --muted: #232321;
   --muted-foreground: #a8a69f;
+  --nav-inactive: #8f8e88;
   --accent: #2b302a;
   --accent-foreground: #ecebe6;
   --destructive: #f97066;
@@ -65,6 +67,7 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-nav-inactive: var(--nav-inactive);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -99,6 +102,39 @@
  */
 :root {
   --ease-native: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-pop: cubic-bezier(0.3, 0, 0.6, 1);
+  /* Spring (stiffness 200, damping 13) sampled into linear(); older browsers keep the default. */
+  --ease-spring: linear(
+    0,
+    0.094,
+    0.315,
+    0.579,
+    0.824,
+    1.014,
+    1.135,
+    1.19,
+    1.192,
+    1.16,
+    1.111,
+    1.059,
+    1.015,
+    0.984,
+    0.967,
+    0.961,
+    0.965,
+    0.973,
+    0.983,
+    0.993,
+    1,
+    1.005,
+    1.007,
+    1.007,
+    1.006,
+    1.004,
+    1.002,
+    1.001,
+    1
+  );
 }
 
 @layer components {
@@ -211,6 +247,71 @@
     to {
       translate: 0 100%;
     }
+  }
+
+  /*
+   * The nav swaps in place: no crossfade, so the outgoing tab doesn't ghost over the incoming
+   * icon's animation.
+   */
+  ::view-transition-old(app-nav) {
+    display: none;
+  }
+  ::view-transition-new(app-nav) {
+    animation: none;
+  }
+
+  /*
+   * Bottom nav: the icon of a newly selected tab plays its own animation (AppShell sets
+   * data-animate on a tab switch). Bounce after SF Symbols' bounce effect; the Users motion is
+   * copied from lucide-animated (pqoqubbw/icons, MIT): the back person springs in,
+   * stiffness 200 / damping 13.
+   */
+  [data-animate] > .tab-icon-users {
+    animation: tab-bounce 700ms;
+  }
+  [data-animate] > .tab-icon-users > :is(:nth-child(2), :nth-child(3)) {
+    animation: tab-slide-in 900ms var(--ease-spring) 100ms backwards;
+  }
+  [data-animate] > .tab-icon-dumbbell {
+    animation:
+      tab-bounce 700ms,
+      tab-curl 900ms;
+  }
+}
+
+@keyframes tab-bounce {
+  0% {
+    scale: 1;
+    animation-timing-function: var(--ease-pop);
+  }
+  20% {
+    scale: 0.8;
+    animation-timing-function: var(--ease-spring);
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes tab-slide-in {
+  from {
+    translate: -6px 0;
+  }
+}
+/* A biceps curl: the dumbbell swings up, then springs back past rest and settles. */
+@keyframes tab-curl {
+  0% {
+    rotate: 0deg;
+    translate: 0 0;
+    animation-timing-function: var(--ease-pop);
+  }
+  25% {
+    rotate: -35deg;
+    translate: 0 -2px;
+    animation-timing-function: var(--ease-spring);
+  }
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
   }
 }
 

@@ -18,8 +18,14 @@ import { cn } from '@/lib/utils';
 
 const tabs = [
   // Workouts belong to students: /treinos/… keeps the Alunos tab active.
-  { to: '/alunos', also: '/treinos', label: 'Alunos', icon: Users },
-  { to: '/exercicios', also: undefined, label: 'Exercícios', icon: Dumbbell },
+  { to: '/alunos', also: '/treinos', label: 'Alunos', icon: Users, anim: 'tab-icon-users' },
+  {
+    to: '/exercicios',
+    also: undefined,
+    label: 'Exercícios',
+    icon: Dumbbell,
+    anim: 'tab-icon-dumbbell',
+  },
 ];
 
 const sideInsets =
@@ -71,6 +77,12 @@ export function AppShell() {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const active = (prefix: string | undefined) =>
     prefix !== undefined && (pathname === prefix || pathname.startsWith(`${prefix}/`));
+  const current = tabs.find(({ to, also }) => active(to) || active(also))?.to;
+  // Only a tab switch animates the icon: not the first render, nor pushes inside the same tab.
+  const [selected, setSelected] = useState({ tab: current, animate: false });
+  if (selected.tab !== current) {
+    setSelected({ tab: current, animate: selected.tab !== undefined });
+  }
   return (
     <div className="flex min-h-dvh flex-col">
       {/* New pages open at the top; back/forward restores the previous position. */}
@@ -103,18 +115,16 @@ export function AppShell() {
         className="vt-app-nav fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)]"
       >
         <ul className="grid grid-cols-2">
-          {tabs.map(({ to, also, label, icon: Icon }) => (
+          {tabs.map(({ to, label, icon: Icon, anim }) => (
             <li key={to}>
               <Link
                 viewTransition
                 to={to}
-                aria-current={active(to) || active(also) ? 'page' : undefined}
-                className="group flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground transition-colors aria-[current=page]:font-semibold aria-[current=page]:text-primary"
+                aria-current={to === current ? 'page' : undefined}
+                data-animate={selected.animate && to === current ? '' : undefined}
+                className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-nav-inactive transition-colors aria-[current=page]:text-primary"
               >
-                <Icon
-                  className="size-6 stroke-[1.75] group-aria-[current=page]:fill-current/30 group-aria-[current=page]:stroke-[2.25]"
-                  aria-hidden
-                />
+                <Icon className={cn('size-6 stroke-[1.75]', anim)} aria-hidden />
                 {label}
               </Link>
             </li>
