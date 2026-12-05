@@ -24,6 +24,8 @@
   --border: #e2ddd0;
   --input: #8a9282;
   --ring: #294a34;
+  /* Logo leaf and "PILATES"; reads on both themes, so .dark keeps it. */
+  --brand-sage: #748c6a;
 }
 
 .dark {
@@ -74,6 +76,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-brand-sage: var(--brand-sage);
 }
 
 @layer base {

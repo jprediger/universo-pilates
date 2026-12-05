@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { CircleUser, Dumbbell, LogOut, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
-import logoIcon from '@/assets/logo-icon.png';
+import { Logo } from '@/components/Logo';
 import { HeaderSlot } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import {
@@ -117,10 +117,7 @@ export function AppShell() {
             sideInsets,
           )}
         >
-          <img src={logoIcon} alt="" className="size-9 rounded-lg" />
-          <span className="font-heading font-semibold tracking-wide text-primary">
-            Universo Pilates
-          </span>
+          <Logo className="h-[25px] w-auto" />
           <ProfileMenu />
         </div>
         <div ref={setSlot} className={sideInsets} />
