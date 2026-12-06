@@ -460,7 +460,7 @@ function WorkoutBuilder({
 
 const loading = <div className="h-64 skeleton rounded-xl" />;
 
-/** New workout: a copy of the student's latest one. */
+/** New workout: notes and apparatus from the student's latest one, no exercises. */
 function NewWorkout({ studentId }: { studentId: string }) {
   const student = useStudent(studentId);
   const workouts = useStudentWorkouts(studentId);

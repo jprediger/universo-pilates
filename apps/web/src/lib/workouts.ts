@@ -87,15 +87,16 @@ export const builderFrom = (workout: Workout): BuilderState => ({
 });
 
 /**
- * A new workout (class on `today`) starts as a copy of the latest one, minus archived exercises;
- * the class instructor is not copied.
+ * A new workout (class on `today`) keeps the latest one's notes and apparatus but starts with no
+ * exercises; the class instructor is not copied.
  */
 export const copyLatest = (latest: Workout | undefined, today: string): BuilderState =>
   latest
     ? {
-        ...builderFrom({ ...latest, exercises: latest.exercises.filter((e) => !e.archived) }),
+        ...builderFrom(latest),
         date: today,
         instructorId: null,
+        items: [],
       }
     : { date: today, instructorId: null, notes: '', apparatus: [], items: [] };
 

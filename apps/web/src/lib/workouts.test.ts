@@ -83,14 +83,13 @@ describe('copyLatest', () => {
     });
   });
 
-  it('copies notes and exercises in order, dropping archived ones and the instructor', () => {
-    const state = copyLatest(workout([ex('a'), ex('b', true), ex('c'), ex('a')]), '2026-11-30');
+  it('copies notes and apparatus, but not the exercises or the instructor', () => {
+    const state = copyLatest(workout([ex('a'), ex('b', true)]), '2026-11-30');
     expect(state.date).toBe('2026-11-30');
     expect(state.instructorId).toBeNull();
     expect(state.notes).toBe('Respiração');
     expect(state.apparatus).toEqual(['reformer', 'chair']);
-    expect(ids(state.items)).toEqual(['a', 'c', 'a']);
-    expect(new Set(state.items.map((i) => i.key)).size).toBe(3);
+    expect(state.items).toEqual([]);
   });
 });
 

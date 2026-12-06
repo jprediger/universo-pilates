@@ -258,7 +258,7 @@ Notes:
 - [x] Routes: list per student (newest first), get, create, update (notes + full ordered exercise list, replaced in one transaction), delete, duplicate to another student of the same studio.
 - [x] Web:
   - **Treinos** tab: latest workout highlighted at the top ("Treino atual") with a "Iniciar aula" button (class mode, deliverable 6), history below with date and exercise count.
-  - "Novo treino": opens the builder pre-filled with a copy of the latest workout (empty if none).
+  - "Novo treino": opens the builder with no exercises, keeping the latest workout's notes and apparatus (empty if none).
   - Builder: ordered list with drag handles (`@dnd-kit`, touch sensors), remove item, "Adicionar exercício" opens the library as a picker (same search/filter), notes field, save.
   - Workout detail: ordered exercises, notes, actions edit / duplicate to another student / delete (with confirmation).
 - [x] Unit tests: reorder helper, "copy latest" logic, workout schemas (at least one exercise).

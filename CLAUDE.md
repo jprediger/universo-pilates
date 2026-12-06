@@ -11,7 +11,7 @@ An instructor:
 - manages students: name (required), phone, birth date, notes, plus simplified health notes in an "Observações" tab;
 - creates exercises: name, photo, optional video, description, categories, and one **apparatus** (Cadillac, Reformer, Ladder Barrel, Chair, Solo, Aeropilates);
 - builds workouts for students: a workout is an **ordered list of exercises + a notes field + the apparatus the class uses** (which filter the exercise picker). Nothing else (no sets/reps/load; this is Pilates, not weight training). A workout belongs to one student (a student has many); "duplicate to another student" is allowed. No shared templates.
-- **Workouts are per class:** the instructor usually creates a new workout for each class. The student's **current workout is always the latest one**; if no new one was created, class mode opens the latest. A new workout starts as an editable copy of the latest. Older workouts are listed as history, newest first.
+- **Workouts are per class:** the instructor usually creates a new workout for each class. The student's **current workout is always the latest one**; if no new one was created, class mode opens the latest. A new workout starts with no exercises (notes and apparatus come from the latest). Older workouts are listed as history, newest first.
 
 The instructor shows the workout on their own phone during class. Students have no access to the system.
 
