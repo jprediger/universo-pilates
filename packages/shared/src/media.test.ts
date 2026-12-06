@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { MEDIA_FILE_RE, MEDIA_SCOPE_RE, photoKeySchema, photoUrl, videoKeySchema } from './media';
+import {
+  MEDIA_FILE_RE,
+  MEDIA_SCOPE_RE,
+  photoKeySchema,
+  photoUrl,
+  previewKey,
+  previewUrl,
+  videoKeySchema,
+} from './media';
 
 const studio = '0b6f6c1e-8a39-4f43-9f9e-4f7d0c3a1b2c';
 const file = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
@@ -51,5 +59,15 @@ describe('media keys', () => {
     const url = photoUrl(`${studio}/${file}`, 'thumb');
     expect(url).toBe(`/api/media/${studio}/${file}-thumb.webp`);
     expect(MEDIA_FILE_RE.test(url.split('/').at(-1) ?? '')).toBe(true);
+  });
+
+  it('names the preview after its video, in a name the file regex accepts', () => {
+    for (const ext of ['mp4', 'webm']) {
+      expect(previewKey(`${studio}/${file}.${ext}`)).toBe(`${studio}/${file}-preview.mp4`);
+    }
+    const url = previewUrl(`${studio}/${file}.webm`);
+    expect(url).toBe(`/api/media/${studio}/${file}-preview.mp4`);
+    expect(MEDIA_FILE_RE.test(url.split('/').at(-1) ?? '')).toBe(true);
+    expect(MEDIA_FILE_RE.test(`${file}-preview.webm`)).toBe(false);
   });
 });

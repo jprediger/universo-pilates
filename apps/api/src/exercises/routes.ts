@@ -131,7 +131,13 @@ export const exerciseRoutes: FastifyPluginAsyncZod<ExerciseOptions> = async (
         );
       }
       return db
-        .select({ id: exercises.id, name: exercises.name, photoKey: exercises.photoKey })
+        .select({
+          id: exercises.id,
+          name: exercises.name,
+          photoKey: exercises.photoKey,
+          videoKey: exercises.videoKey,
+          posterKey: exercises.posterKey,
+        })
         .from(exercises)
         .where(and(...filters))
         .orderBy(asc(exercises.name));

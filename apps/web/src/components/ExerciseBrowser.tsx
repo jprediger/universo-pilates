@@ -7,7 +7,7 @@ import {
 } from '@universo/shared';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useState } from 'react';
-import { ExerciseImage } from '@/components/ExerciseMedia';
+import { ExerciseImage, ExercisePreview } from '@/components/ExerciseMedia';
 import { QueryError } from '@/components/QueryError';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -194,11 +194,19 @@ export const exerciseCardClass =
 export function ExerciseCardContent({ exercise }: { exercise: ExerciseSummary }) {
   return (
     <>
-      <ExerciseImage
-        photoKey={exercise.photoKey}
-        variant="thumb"
-        className="aspect-square w-full"
-      />
+      {!exercise.photoKey && exercise.videoKey ? (
+        <ExercisePreview
+          videoKey={exercise.videoKey}
+          posterKey={exercise.posterKey}
+          className="aspect-square w-full"
+        />
+      ) : (
+        <ExerciseImage
+          photoKey={exercise.photoKey}
+          variant="thumb"
+          className="aspect-square w-full"
+        />
+      )}
       <p className="line-clamp-2 min-h-[3.25rem] p-2 text-sm leading-snug font-medium">
         {exercise.name}
       </p>

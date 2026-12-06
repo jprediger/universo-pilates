@@ -49,7 +49,7 @@ Reach for `src/components/ui/` (shadcn, style `new-york`) first; add new ones wi
 | Drag to reorder | `@dnd-kit` (workout builder) |
 | Feedback after a mutation | `toast` from `sonner` (top-center) |
 | Failed query | `QueryError` with "Tentar novamente" |
-| Exercise photo / video | `ExerciseImage` (`thumb` in lists, `display` in details), `ExerciseVideo` |
+| Exercise photo / video | `ExerciseImage` (`thumb` in lists, `display` in details), `ExerciseVideo` (`loop`: muted autoplay, like a GIF, in place of a missing photo on the exercise detail; a tap shows the controls), `ExercisePreview` (grid tile of an exercise with a video and no photo: muted loop, plays only while on screen) |
 | Exercise grid, search and filters | `ExerciseGrid`, `ExerciseFilters`, `exerciseCardClass` (`components/ExerciseBrowser.tsx`) |
 
 ## Actions

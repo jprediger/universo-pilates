@@ -86,7 +86,11 @@ export function ExerciseDetailPage() {
         }
       />
 
-      <ExerciseImage photoKey={e.photoKey} variant="display" className={photoClass} />
+      {!e.photoKey && e.videoKey ? (
+        <ExerciseVideo videoKey={e.videoKey} posterKey={e.posterKey} loop className={photoClass} />
+      ) : (
+        <ExerciseImage photoKey={e.photoKey} variant="display" className={photoClass} />
+      )}
 
       <ul className="flex flex-wrap gap-2">
         {e.archived && (
@@ -109,7 +113,7 @@ export function ExerciseDetailPage() {
 
       {e.description && <p className="leading-relaxed whitespace-pre-line">{e.description}</p>}
 
-      {e.videoKey && (
+      {e.photoKey && e.videoKey && (
         <section className="flex flex-col gap-2">
           <h2 className="text-base font-semibold">Vídeo</h2>
           <ExerciseVideo videoKey={e.videoKey} posterKey={e.posterKey} />

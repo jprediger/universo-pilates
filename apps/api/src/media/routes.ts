@@ -18,6 +18,7 @@ import { fileTypeFromBuffer, fileTypeFromFile } from 'file-type';
 import sharp from 'sharp';
 import { z } from 'zod';
 import { AppError, notFound } from '../errors';
+import { createPreviewQueue } from './preview';
 import { checkUpload } from './validate';
 
 export interface MediaOptions {
@@ -91,6 +92,12 @@ export const mediaRoutes: FastifyPluginAsyncZod<MediaOptions> = async (app, { me
     setHeaders: (reply) => reply.header('Cache-Control', 'private, max-age=31536000, immutable'),
   });
 
+  const previews = createPreviewQueue(mediaDir, app.log);
+  app.addHook('onReady', () => {
+    void previews.backfill();
+  });
+  app.addHook('onClose', () => previews.close());
+
   app.post(
     '/uploads/photo',
     { schema: { response: { 200: photoUploadResponseSchema } } },
@@ -146,6 +153,7 @@ export const mediaRoutes: FastifyPluginAsyncZod<MediaOptions> = async (app, { me
         if (!videoKey || !posterKey) {
           throw missingFile();
         }
+        previews.enqueue(videoKey);
         return { videoKey, posterKey };
       } catch (error) {
         await removeFiles(written);

@@ -18,6 +18,8 @@ FROM base AS deps
 RUN pnpm install --frozen-lockfile --prod --filter api
 
 FROM node:24-alpine
+# Makes the short video previews shown in exercise grids.
+RUN apk add --no-cache ffmpeg
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=deps /repo/node_modules ./node_modules

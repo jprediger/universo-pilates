@@ -63,6 +63,8 @@ export const exerciseSummarySchema = z.object({
   id: z.uuid(),
   name: z.string(),
   photoKey: z.string().nullable(),
+  videoKey: z.string().nullable(),
+  posterKey: z.string().nullable(),
 });
 export type ExerciseSummary = z.infer<typeof exerciseSummarySchema>;
 export const exerciseListResponseSchema = z.array(exerciseSummarySchema);

@@ -429,7 +429,7 @@ Notes:
 ## Later (out of scope now)
 
 - Capacitor packaging (`CapacitorHttp` for cookies, native camera plugin behind `src/platform/`).
-- Video compression with ffmpeg.
+- Video compression with ffmpeg (the original; short grid previews already exist).
 - Orphan media cleanup.
 - Student access, shared links, PDF export.
 - Sending invite / password e-mails (needs a domain), category editing, exercise templates.

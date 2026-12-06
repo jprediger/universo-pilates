@@ -64,7 +64,8 @@ Logo SVGs will be supplied later by the owner. Until then, use `docs/brand/logo-
 - **Database:** PostgreSQL + Drizzle ORM (SQL migrations via drizzle-kit).
 - **Media:** uploaded files stored on the API's local disk (Docker volume).
   - Photos: `sharp` generates two webp versions, `thumb` (~320px, lists) and `display` (~1280px, detail), and the original is discarded.
-  - Videos: no transcoding/ffmpeg. The phone captures a poster frame (canvas) and uploads it with the video. Served with HTTP Range support; `<video preload="none">`.
+  - Videos: the original is stored as uploaded (no transcoding). The phone captures a poster frame (canvas) and uploads it with the video. Served with HTTP Range support; `<video preload="none">`.
+  - Video previews: after an upload the API makes, in the background with `ffmpeg` (one job at a time), a short silent ~320px loop `<id>-preview.mp4` for exercise grids; on start it makes any that are missing. Lists show the poster until it exists.
   - Files get unique immutable names and `Cache-Control: private, max-age=31536000, immutable`.
 - **Tests:** Vitest (web and api), unit tests only. No integration/E2E tests.
 - **Deploy:** Dockerfiles + `docker-compose.yml` (postgres, api, web), self-hosted on a homelab behind Cloudflare (free plan), which terminates HTTPS. A `cloudflared` tunnel service is in the compose file under an optional profile, with its token in `.env`. Cloudflare free caps requests at 100 MB.
