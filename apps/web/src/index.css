@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Top bar scrolled away: never on sub-pages (back button stays reachable) nor with keyboard focus. */
+@custom-variant scrolled-away (&[data-hidden]:not(:focus-within, :has([data-page-header])));
 
 :root {
   --radius: 0.75rem;

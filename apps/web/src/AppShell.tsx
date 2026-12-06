@@ -107,12 +107,12 @@ export function AppShell() {
       <ScrollRestoration />
       {/* Sub-pages portal a PageHeader into the slot, which hides the brand bar (CSS, no flash). */}
       {/*
-        No bar of its own: the logo and buttons sit in the page's top space and blur away once the
-        page scrolls past it, coming back only at the top (or on keyboard focus).
+        Tab roots: no bar of its own, the logo and buttons sit in the page's top space and blur away
+        once the page scrolls past it. Sub-pages: a solid bar that stays, so Voltar is always there.
       */}
       <header
         data-hidden={hidden || undefined}
-        className="vt-app-header group sticky top-0 z-10 pt-[env(safe-area-inset-top)] transition-[opacity,filter] duration-300 ease-out motion-reduce:transition-none data-hidden:not-focus-within:pointer-events-none data-hidden:not-focus-within:opacity-0 data-hidden:not-focus-within:blur-sm"
+        className="vt-app-header group sticky top-0 z-10 pt-[env(safe-area-inset-top)] transition-[opacity,filter] duration-300 ease-out motion-reduce:transition-none scrolled-away:pointer-events-none scrolled-away:opacity-0 scrolled-away:blur-sm has-[[data-page-header]]:bg-background has-[[data-page-header]]:data-hidden:border-b"
       >
         <div
           className={cn(
