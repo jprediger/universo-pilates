@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { CircleUser, Dumbbell, LogOut, Users } from 'lucide-react';
+import { CircleUser, Dumbbell, LogOut, UserCog, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
 import { Logo } from '@/components/Logo';
@@ -74,6 +74,12 @@ function ProfileMenu() {
           <span className="font-normal text-muted-foreground">{me?.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {me?.isAdmin && (
+          <DropdownMenuItem onSelect={() => navigate('/instrutores', { viewTransition: true })}>
+            <UserCog aria-hidden />
+            Instrutores
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={handleLogout} disabled={leaving}>
           <LogOut aria-hidden />
           Sair

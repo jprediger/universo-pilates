@@ -15,6 +15,13 @@ export function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
+// Invite and password links: sent by hand (WhatsApp), so a week to open them.
+export const LINK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function linkExpiry(now: Date): Date {
+  return new Date(now.getTime() + LINK_TTL_MS);
+}
+
 export function sessionExpiry(now: Date): Date {
   return new Date(now.getTime() + SESSION_TTL_MS);
 }

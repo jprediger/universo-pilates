@@ -18,7 +18,7 @@ The instructor shows the workout on their own phone during class. Students have 
 - Exercises **always belong to a studio**. Each new studio starts with a copy of a **starter set** of ~20–30 classic Pilates exercises (mat and apparatus) with pt-BR descriptions, categories and placeholder images. They are only a starting point: the studio edits and archives them like any other exercise. Changing the starter set later never touches existing studios.
 - **Deletion:** exercises are **archived** (hidden from the library, still shown in existing workouts). Students (with their workouts) and workouts are **hard-deleted** (LGPD). The UI always asks for confirmation.
 - Categories (type/goal) live in a table seeded with `Stretching` and `Strength`; no UI to edit them yet. An exercise can have several categories. Exercise lists can be filtered by category.
-- No admin panel. Studios and instructors are created, and passwords reset, with a CLI script.
+- **Instructor admins:** an instructor can be an admin (`isAdmin`). Only admins see *Instrutores* (in the profile menu, not a tab): they invite instructors by e-mail and remove them. No e-mail is sent yet: an invite is a single-use link (7 days) the admin shares by hand (WhatsApp); whoever opens it sets their name and password and is logged in. The same kind of link resets a forgotten password. Login stays one step (e-mail + password). Studios are still created, and admins made, with the CLI script; there is no other admin panel.
 - No offline support beyond the basic PWA cache.
 
 ### Screens (MVP)

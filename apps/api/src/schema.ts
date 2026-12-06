@@ -1,6 +1,7 @@
 import type { Apparatus } from '@universo/shared';
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   date,
   index,
   integer,
@@ -25,10 +26,17 @@ export const instructors = pgTable('instructors', {
   studioId: uuid()
     .notNull()
     .references(() => studios.id),
-  name: text().notNull(),
+  // Empty while invited: the instructor fills it in when accepting the invite.
+  name: text().notNull().default(''),
   // Always stored lowercase (normalized by the shared email schema).
   email: text().notNull().unique(),
-  passwordHash: text().notNull(),
+  // Null while invited (pending): the account can't log in until the invite is accepted.
+  passwordHash: text(),
+  // Admins manage the studio's instructors.
+  isAdmin: boolean().notNull().default(false),
+  // sha256 of the one active invite / password link token (the token itself is never stored).
+  linkTokenHash: text().unique(),
+  linkExpiresAt: timestamp({ withTimezone: true }),
   createdAt: createdAt(),
 });
 

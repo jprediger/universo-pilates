@@ -13,7 +13,8 @@ import { seedExercises, seedStudioExercises } from './seed';
 
 const usage = `Usage:
   cli create-studio <name>
-  cli create-instructor --studio <id> --name <name> --email <email>
+  cli create-instructor --studio <id> --name <name> --email <email> [--admin]
+  cli make-admin <email>
   cli reset-password <email>
   cli list-studios`;
 
@@ -103,6 +104,7 @@ async function run(db: Db, command: string | undefined, args: string[]) {
           studio: { type: 'string' },
           name: { type: 'string' },
           email: { type: 'string' },
+          admin: { type: 'boolean', default: false },
         },
       });
       const studioId = parse(z.uuid(), values.studio, '--studio id');
@@ -119,9 +121,22 @@ async function run(db: Db, command: string | undefined, args: string[]) {
       const passwordHash = await hashPassword(await promptNewPassword());
       const [created] = await db
         .insert(instructors)
-        .values({ studioId, name, email, passwordHash })
+        .values({ studioId, name, email, passwordHash, isAdmin: values.admin })
         .returning({ id: instructors.id });
       print(`Created instructor ${created?.id} (${email}) in ${studio.name}`);
+      return;
+    }
+    case 'make-admin': {
+      const email = parse(emailSchema, args[0], 'email');
+      const [updated] = await db
+        .update(instructors)
+        .set({ isAdmin: true })
+        .where(eq(instructors.email, email))
+        .returning({ id: instructors.id });
+      if (!updated) {
+        throw new CliError(`No instructor with email ${email}.`);
+      }
+      print(`${email} is now an admin.`);
       return;
     }
     case 'reset-password': {

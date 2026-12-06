@@ -41,6 +41,10 @@ const queryClient = new QueryClient({
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   {
+    path: '/convite',
+    lazy: () => import('./pages/AcceptLinkPage').then((m) => ({ Component: m.AcceptLinkPage })),
+  },
+  {
     element: <RequireAuth />,
     // A lazy route chunk can fail to load (offline, or a deploy replaced it): offer a reload.
     errorElement: (
@@ -95,6 +99,11 @@ const router = createBrowserRouter([
               import('./pages/WorkoutBuilderPage').then((m) => ({
                 element: <m.WorkoutBuilderPage mode="edit" />,
               })),
+          },
+          {
+            path: 'instrutores',
+            lazy: () =>
+              import('./pages/InstructorsPage').then((m) => ({ Component: m.InstructorsPage })),
           },
           {
             path: 'exercicios',

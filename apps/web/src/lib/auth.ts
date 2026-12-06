@@ -1,5 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { type LoginCredentials, meResponseSchema } from '@universo/shared';
+import {
+  type AcceptLinkInput,
+  type LoginCredentials,
+  linkInfoResponseSchema,
+  meResponseSchema,
+} from '@universo/shared';
 import { z } from 'zod';
 import { ApiRequestError, api } from './api';
 
@@ -24,4 +29,13 @@ export function login(input: LoginCredentials) {
 
 export function logout() {
   return api('/auth/logout', z.undefined(), { method: 'POST' });
+}
+
+export function getLink(token: string) {
+  return api('/links/lookup', linkInfoResponseSchema, { method: 'POST', json: { token } });
+}
+
+/** Sets the password (and name, for an invite) and logs in. */
+export function acceptLink(token: string, input: AcceptLinkInput) {
+  return api('/links/accept', meResponseSchema, { method: 'POST', json: { ...input, token } });
 }

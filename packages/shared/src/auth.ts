@@ -10,7 +10,7 @@ export const emailSchema = z
 // The upper bound keeps argon2 from hashing arbitrarily large inputs.
 const maxPasswordLength = 200;
 
-/** Rules for a new password (set via the CLI). */
+/** Rules for a new password (set via an invite / password link, or the CLI). */
 export const newPasswordSchema = z
   .string()
   .min(8, 'A senha deve ter pelo menos 8 caracteres.')
@@ -31,5 +31,6 @@ export const meResponseSchema = z.object({
   name: z.string(),
   email: z.string(),
   studioName: z.string(),
+  isAdmin: z.boolean(),
 });
 export type Me = z.infer<typeof meResponseSchema>;

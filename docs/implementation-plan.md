@@ -47,7 +47,9 @@ All ids are UUIDs (`gen_random_uuid()`); all tables have `created_at`.
 
 ```
 studios             id, name
-instructors         id, studio_id → studios, name, email (unique, stored lowercase), password_hash
+instructors         id, studio_id → studios, name ('' while invited), email (unique, stored lowercase),
+                    password_hash (null while invited), is_admin, link_token_hash (sha256, unique),
+                    link_expires_at
 sessions            id (sha256 of the token), instructor_id → instructors (cascade), expires_at
 categories          id, slug ('stretching' | 'strength'), name (pt-BR label)
 exercises           id, studio_id → studios, name, description, apparatus (one of the shared
@@ -77,9 +79,15 @@ All routes under `/api`. JSON only, except uploads (multipart). Every route exce
 | GET | `/health` | DB ping |
 | POST | `/auth/login` | rate-limited (5/min per IP + email) |
 | POST | `/auth/logout` | |
-| GET | `/auth/me` | instructor + studio name |
+| GET | `/auth/me` | instructor + studio name + `isAdmin` |
+| POST | `/links/lookup` | public, rate-limited; `{ token }` → e-mail, studio, invite or reset |
+| POST | `/links/accept` | public, rate-limited; `{ token, name?, password }` → sets the password, logs in |
 | GET | `/categories` | |
-| GET | `/instructors` | studio's instructors (id, name), for the pickers |
+| GET | `/instructors` | studio's active instructors (id, name), for the pickers |
+| GET | `/admin/instructors` | admin; everyone in the studio, invited first |
+| POST | `/admin/instructors` | admin; invite by e-mail → link token (409 if the e-mail exists) |
+| POST | `/admin/instructors/:id/link` | admin; new invite link (invited) or password link (active) |
+| DELETE | `/admin/instructors/:id` | admin; hard delete, not yourself |
 | GET | `/exercises?q=&category=&apparatus=reformer,chair` | studio's, not archived |
 | GET | `/exercises/:id` | |
 | POST | `/exercises` | |
@@ -143,7 +151,8 @@ Errors use one shape: `{ error: { code, message } }`, message in pt-BR for displ
 - [x] Drizzle setup in `apps/api`: schema for `studios`, `instructors`, `sessions`; `db:generate`, `db:migrate`, `db:check` scripts. Migrations run automatically on API start.
 - [x] CLI (`pnpm --filter api cli <command>`), also runnable inside the container:
   - `create-studio <name>`
-  - `create-instructor --studio <id> --name <name> --email <email>` (prompts for password, never as an argument)
+  - `create-instructor --studio <id> --name <name> --email <email> [--admin]` (prompts for password, never as an argument)
+  - `make-admin <email>`
   - `reset-password <email>` (prompts)
   - `list-studios`
 - [x] Auth:
@@ -401,6 +410,15 @@ Notes:
 
 ---
 
+## Instructor invites
+
+- [x] `isAdmin` on instructors; migration `0008_instructor_invites` makes the first instructor of each existing studio admin. CLI: `create-instructor --admin`, `make-admin`.
+- [x] Invites and password links: a random token, only its sha256 stored on the instructor (one active link each, a new one replaces it), 7 days, single use. The web link is `/convite#<token>`: the fragment never reaches the server, and the API takes the token in the body, so it stays out of access logs.
+- [x] Accepting sets the name (invite) and password, ends other sessions, and logs in. Invited instructors can't log in or be picked as responsible / class instructor.
+- [x] *Instrutores* page (`/instrutores`), from the profile menu, admins only: list with Admin chip and "Convite pendente", "Convidar instrutor" sheet that ends with the link (Compartilhar via the share sheet, or Copiar), ⋮ per instructor (new link / password link, cancel invite / remove, with confirmation).
+
+---
+
 ## Apparatus
 
 - [x] Exercise: required "Aparelho", exactly one of Cadillac, Reformer, Ladder Barrel, Chair, Solo (`mat`), Aeropilates (fixed list in `packages/shared`, no table). Shown on the detail. Library and picker filters (apparatus, category) live in a "Filtros" bottom sheet behind a button next to the search; active ones show as removable chips (`?aparelho=`, `?categoria=`). Migration `0007_apparatus` sets the starter exercises by name and every other existing exercise to Solo.
@@ -414,4 +432,4 @@ Notes:
 - Video compression with ffmpeg.
 - Orphan media cleanup.
 - Student access, shared links, PDF export.
-- Admin panel, category editing, exercise templates.
+- Sending invite / password e-mails (needs a domain), category editing, exercise templates.

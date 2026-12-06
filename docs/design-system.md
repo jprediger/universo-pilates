@@ -23,10 +23,11 @@ How the web app (`apps/web`) looks and behaves. Brand, palette, fonts and the pr
 
 `src/AppShell.tsx` wraps every logged-in page except class mode.
 
-- **Top bar** (no background; shown only while the page is at the top, it blurs away once the page scrolls past its top padding): tab roots show the logo and the profile menu (a `DropdownMenu` with name, studio, e-mail and Sair). Sub-pages render `PageHeader` (`components/PageHeader.tsx`), which portals back button + title + optional `action` into the bar and hides the brand bar. Back goes back in history, or to `fallback` when the page was opened directly.
+- **Top bar** (no background; shown only while the page is at the top, it blurs away once the page scrolls past its top padding): tab roots show the logo and the profile menu (a `DropdownMenu` with name, studio, e-mail, Instrutores for admins, and Sair). Sub-pages render `PageHeader` (`components/PageHeader.tsx`), which portals back button + title + optional `action` into the bar and hides the brand bar. Back goes back in history, or to `fallback` when the page was opened directly.
 - **Bottom nav:** two tabs, Alunos and Exercícios. Workout pages (`/treinos/…`) keep Alunos active.
 - **Insets:** side padding and safe-area insets come from the shell (`sideInsets`); full-bleed UI (sheets, fixed buttons, class mode) adds `env(safe-area-inset-*)` itself.
 - **Brand:** `components/Logo.tsx` (`Logo`) draws the logo with theme colors, horizontal (top bar, splash) or `stacked` (login); size it with a width.
+- **Public pages** (login, `/convite`): no shell, centered single column (`max-w-sm`) with the stacked logo on top.
 - **Startup splash:** while the session is checked (`RequireAuth`), the screen shows only the large logo, centered.
 
 ## Components
@@ -36,6 +37,8 @@ Reach for `src/components/ui/` (shadcn, style `new-york`) first; add new ones wi
 | Need | Use |
 | --- | --- |
 | Page actions (edit, duplicate, delete, archive) | `ActionsMenu` (⋮) in the `PageHeader` `action` slot |
+| Actions on one row of a list (Instrutores) | `ActionsMenu` at the row's end, with a `label` naming the row |
+| Share or copy a link | `shareLink` / `copyText` (`@/platform/share`): share sheet, clipboard as fallback |
 | Other menus opened from a button | `DropdownMenu` |
 | Confirm a destructive action | `AlertDialog`, action button `variant="destructive"` |
 | Picking from a long list, filters, extra info | `Sheet side="bottom"` |
