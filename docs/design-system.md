@@ -65,6 +65,7 @@ Reach for `src/components/ui/` (shadcn, style `new-york`) first; add new ones wi
 - `react-hook-form` + `zodResolver` with the schema from `@universo/shared`; the same schema validates the API. Submit with `form.handleSubmit` on a `<form noValidate>`.
 - Each field: `Label htmlFor` → control → `FieldError` (`text-sm text-destructive`). Invalid controls get `aria-invalid` and `aria-describedby="<field>-error"`. Required fields show a red `*` (`aria-hidden`) and `aria-required`; hints go in the label as `font-normal text-muted-foreground` text.
 - Use the right input type and keyboard: `type="tel" inputMode="numeric"`, `type="date"`, `type="search"`, `autoComplete`. Textareas `min-h-24`.
+- Bottom sheets sit above the on-screen keyboard (`--keyboard-inset`, set by `platform/keyboard.ts`, because iOS keeps `fixed bottom-0` behind it). A sheet with a fixed height (`h-[80dvh]`) still shrinks to fit; don't override the sheet's `max-h` on a sheet with inputs.
 - Submit button: `type="submit" size="lg"`, disabled while pending, label changes to the gerund ("Salvando…").
 - After saving: update the detail cache with `setQueryData`, invalidate the lists, toast, then go back to where the user came from (`navigate(-1)` when editing, `replace` into the new record when creating).
 

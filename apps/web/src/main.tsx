@@ -14,11 +14,13 @@ import { ApiRequestError } from './lib/api';
 import { trackNavDirection } from './lib/navMotion';
 import { LoginPage } from './pages/LoginPage';
 import { StudentsPage } from './pages/StudentsPage';
+import { trackKeyboardInset } from './platform/keyboard';
 import { registerServiceWorker } from './platform/pwa';
 import { followSystemTheme } from './platform/theme';
 import { RequireAuth } from './RequireAuth';
 
 followSystemTheme();
+trackKeyboardInset();
 registerServiceWorker((activate) =>
   toast('Nova versão disponível', {
     duration: Number.POSITIVE_INFINITY,
